@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weltreise">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://thumb.wikimedia.org https://upload.wikimedia.org; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
 @font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka.woff2) format('woff2-variations')}
 @font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito.woff2) format('woff2-variations')}
@@ -203,6 +203,13 @@ footer a{color:inherit}
 #upd button{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800}
 </style>
 <div id="upd" hidden role="status"><span>Es gibt eine neue Version der Weltreise.</span><button id="updb">Jetzt aktualisieren</button></div>
+<style>
+.ph{margin:8px 0 0}.ph img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;background:var(--line)}
+.ph.big img{max-height:260px}
+.ph figcaption{font-size:12px;color:var(--soft);margin-top:3px}.ph figcaption a{color:inherit}
+.phs{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:800;color:var(--ink)}.phs input{width:22px;height:22px}
+#bnl{font-size:14px;padding-left:1.2em;display:grid;gap:4px;margin:0 0 10px}
+</style>
 <footer>
   <details id="ap"><summary>App installieren und offline nutzen</summary>
     <p>Einmal installiert, funktioniert die Weltreise auch ohne Internet – zum Beispiel im Auto oder im Urlaub.</p>
@@ -214,8 +221,14 @@ footer a{color:inherit}
     <p><strong>Computer (Chrome oder Edge):</strong> In der Adresszeile auf das Installieren-Symbol klicken.</p>
     <p id="offl"></p>
   </details>
+  <details id="bn"><summary>Bildnachweise</summary>
+    <p>Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Die Fotos wurden nicht verändert, sie werden nur verkleinert angezeigt.</p>
+    <ul id="bnl"></ul>
+  </details>
   <details id="ds"><summary>Datenschutz</summary>
-    <p><strong>Diese App sammelt keine Daten.</strong> Es gibt keine Anmeldung, kein Tracking, keine Cookies und keine Werbung. Schriften und Karten liegen mit auf dieser Seite, es werden keine fremden Dienste geladen.</p>
+    <p><strong>Diese App sammelt keine Daten.</strong> Es gibt keine Anmeldung, kein Tracking, keine Cookies und keine Werbung. Schriften und Karten liegen mit auf dieser Seite.</p>
+    <p><strong>Einzige Ausnahme: die Fotos.</strong> Sie kommen von Wikimedia Commons (Wikimedia Foundation). Beim Laden eines Fotos erfährt Wikimedia technisch deine IP-Adresse, aber nicht, welche Seite du besuchst, denn die App sendet keinen Verweis mit. Wenn du das nicht möchtest, schalte die Fotos hier aus:</p>
+    <label class="phs"><input type="checkbox" id="phs"> Fotos von Wikimedia Commons anzeigen</label>
     <p>Deine Sterne, Bestergebnisse, Reisepass-Stempel und dein Stand im Abenteuer werden nur auf diesem Gerät im Browser gespeichert (localStorage). Sie werden nirgendwohin übertragen. Du kannst sie hier jederzeit löschen:</p>
     <button id="del">Sterne, Stempel und Abenteuer-Stand löschen</button>
     <p>Beim Aufruf der Seite erhält der Server, auf dem sie liegt, technisch notwendige Verbindungsdaten wie die IP-Adresse. Liegt die App auf GitHub Pages, ist das GitHub; dafür gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
@@ -359,6 +372,34 @@ const NAME={};
 CONT.forEach(c=>NAME['w-'+c.id]=c.n);OCE.forEach(o=>NAME['o-'+o.id]=o.n);
 EL.forEach(e=>NAME['e-'+e.id]=e.n);[DE,...NB].forEach(x=>NAME['n-'+x.id]=x.n);
 
+/* ---------- Fotos (Wikimedia Commons, freie Lizenzen) ---------- */
+const W5='https://thumb.wikimedia.org/wikipedia/commons/thumb/';
+const PH={
+ boar:{u:W5+'8/80/Wild_boar_in_San_Rossore%2C_Pisa%2C_Italy.jpg/500px-Wild_boar_in_San_Rossore%2C_Pisa%2C_Italy.jpg',alt:'Wildschwein',t:'Wild boar in San Rossore, Pisa, Italy.jpg',a:'Daniele Napolitano',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0/',p:'https://commons.wikimedia.org/wiki/File:Wild_boar_in_San_Rossore,_Pisa,_Italy.jpg'},
+ eiffel:{u:W5+'a/a8/Tour_Eiffel_Wikimedia_Commons.jpg/500px-Tour_Eiffel_Wikimedia_Commons.jpg',alt:'Eiffelturm in Paris',t:'Tour Eiffel Wikimedia Commons.jpg',a:'Benh LIEU SONG',l:'gemeinfrei',lu:'',p:'https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg'},
+ panda:{u:W5+'7/77/Zooparc_de_Beauval_-_Panda_-_2016_-_012.jpg/500px-Zooparc_de_Beauval_-_Panda_-_2016_-_012.jpg',alt:'Panda',t:'Zooparc de Beauval - Panda - 2016 - 012.jpg',a:'Thesupermat',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0/',p:'https://commons.wikimedia.org/wiki/File:Zooparc_de_Beauval_-_Panda_-_2016_-_012.jpg'},
+ wall:{u:W5+'5/50/Badaling_China_Great-Wall-of-China-01.jpg/500px-Badaling_China_Great-Wall-of-China-01.jpg',alt:'Chinesische Mauer bei Badaling',t:'Badaling China Great-Wall-of-China-01.jpg',a:'CEphoto, Uwe Aranas',l:'CC BY-SA 3.0',lu:'https://creativecommons.org/licenses/by-sa/3.0/',p:'https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-01.jpg'},
+ giraffe:{u:W5+'8/83/Giraffe_Group_2019-07-24.jpg/500px-Giraffe_Group_2019-07-24.jpg',alt:'Giraffen',t:'Giraffe Group 2019-07-24.jpg',a:'Axel Tschentscher',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0/',p:'https://commons.wikimedia.org/wiki/File:Giraffe_Group_2019-07-24.jpg'},
+ pyramids:{u:W5+'a/af/All_Gizah_Pyramids.jpg/500px-All_Gizah_Pyramids.jpg',alt:'Pyramiden von Gizeh',t:'All Gizah Pyramids.jpg',a:'Ricardo Liberato',l:'CC BY-SA 2.0',lu:'https://creativecommons.org/licenses/by-sa/2.0/',p:'https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg'},
+ eagle:{u:W5+'4/4a/Haliaeetus_leucocephalus_LC0195.jpg/500px-Haliaeetus_leucocephalus_LC0195.jpg',alt:'Weißkopfseeadler',t:'Haliaeetus leucocephalus LC0195.jpg',a:'Jörg Hempel',l:'CC BY-SA 3.0 DE',lu:'https://creativecommons.org/licenses/by-sa/3.0/de/',p:'https://commons.wikimedia.org/wiki/File:Haliaeetus_leucocephalus_LC0195.jpg'},
+ liberty:{u:W5+'2/2e/Statue_of_Liberty_frontal_2_crop.JPG/500px-Statue_of_Liberty_frontal_2_crop.JPG',alt:'Freiheitsstatue in New York',t:'Statue of Liberty frontal 2 crop.JPG',a:'Daniel Schwen',l:'gemeinfrei',lu:'',p:'https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_frontal_2_crop.JPG'},
+ anaconda:{u:W5+'c/cc/Eunectes_murinus_%281%29.jpg/500px-Eunectes_murinus_%281%29.jpg',alt:'Grüne Anakonda',t:'Eunectes murinus (1).jpg',a:'TimVickers',l:'gemeinfrei',lu:'',p:'https://commons.wikimedia.org/wiki/File:Eunectes_murinus_(1).jpg'},
+ machu:{u:W5+'0/08/Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_40.JPG/500px-Machu_Picchu%2C_Per%C3%BA%2C_2015-07-30%2C_DD_40.JPG',alt:'Machu Picchu in Peru',t:'Machu Picchu, Perú, 2015-07-30, DD 40.JPG',a:'Diego Delso',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0/',p:'https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_40.JPG'},
+ kangaroo:{u:W5+'f/f2/Eastern_Grey_kangaroo%2C_Majura_Nature_Reserve_ACT_02.jpg/500px-Eastern_Grey_kangaroo%2C_Majura_Nature_Reserve_ACT_02.jpg',alt:'Känguru',t:'Eastern Grey kangaroo, Majura Nature Reserve ACT 02.jpg',a:'Thennicke',l:'CC BY-SA 4.0',lu:'https://creativecommons.org/licenses/by-sa/4.0/',p:'https://commons.wikimedia.org/wiki/File:Eastern_Grey_kangaroo,_Majura_Nature_Reserve_ACT_02.jpg'},
+ opera:{u:W5+'7/7c/Sydney_Opera_House_-_Dec_2008.jpg/500px-Sydney_Opera_House_-_Dec_2008.jpg',alt:'Opernhaus von Sydney',t:'Sydney Opera House - Dec 2008.jpg',a:'Diliff',l:'CC BY-SA 3.0',lu:'https://creativecommons.org/licenses/by-sa/3.0/',p:'https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg'},
+ penguin:{u:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg/500px-Aptenodytes_forsteri_-Snow_Hill_Island%2C_Antarctica_-adults_and_juvenile-8.jpg',alt:'Kaiserpinguine',t:'Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg',a:'Ian Duffy',l:'CC BY 2.0',lu:'https://creativecommons.org/licenses/by/2.0/',p:'https://commons.wikimedia.org/wiki/File:Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg'},
+ station:{u:W5+'5/5f/Neumayer_Station_Antarctica_2009-12_1.jpg/500px-Neumayer_Station_Antarctica_2009-12_1.jpg',alt:'Neumayer-Station in der Antarktis',t:'Neumayer Station Antarctica 2009-12 1.jpg',a:'Felix Riess',l:'CC BY-SA 3.0 DE',lu:'https://creativecommons.org/licenses/by-sa/3.0/de/',p:'https://commons.wikimedia.org/wiki/File:Neumayer_Station_Antarctica_2009-12_1.jpg'}
+};
+const PHK={eutier:'boar',eubau:'eiffel',astier:'panda',asbau:'wall',aftier:'giraffe',afbau:'pyramids',natier:'eagle',nabau:'liberty',satier:'anaconda',sabau:'machu',autier:'kangaroo',aubau:'opera',antier:'penguin',anbau:'station'};
+let PH_OK=false;
+const phOn=()=>P.ph!==false;
+const photosOK=()=>phOn()&&PH_OK;
+const phFig=(k,big)=>{const p=PH[k];return p&&phOn()?`<figure class="ph${big?' big':''}"><img src="${p.u}" alt="${esc(p.alt)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="500"><figcaption>Foto: ${esc(p.a)} · ${p.lu?`<a href="${p.lu}" target="_blank" rel="noopener noreferrer">${esc(p.l)}</a>`:esc(p.l)}</figcaption></figure>`:''};
+const phTag=(cid,f)=>PHK[cid+f]?phFig(PHK[cid+f]):'';
+document.addEventListener('error',e=>{const f=e.target&&e.target.closest&&e.target.closest('.ph');if(f&&e.target.tagName=='IMG')f.remove()},true);
+if(phOn()){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{PH_OK=true};im.src=PH.eiffel.u}
+const qPic=(c,f)=>({map:'welt',kind:'choice',img:PHK[c.id+f],bar:f=='tier'?'Welches <em>Tier</em> siehst du auf dem Foto?':'Welches <em>Bauwerk</em> siehst du auf dem Foto?',opts:shuf([c[f].x,...others(CONT,c,3,x=>x[f].x)]),ans:c[f].x,exp:`Auf dem Foto: ${c[f].x}. Das gehört zu ${nom(c.n)}.`,sol:`${c.n}: ${c[f].x}`});
+
 /* ---------- Karten ---------- */
 const FILES={welt:'world.json',europa:'europe.json',de:'nachbarn.json'};
 const DATA={};let cur=null,VB=[0,0,1000,520],Z={z:1,cx:0,cy:0};
@@ -473,7 +514,7 @@ function select(id){
   const [p,c]=[id.slice(0,1),id.slice(2)];
   if(p=='w'){const x=CONT.find(v=>v.id==c);
     box.innerHTML=`<div class="t"><span class="dot" style="--k:${x.k}"></span><h2>${x.n}</h2></div><p><b>Lage:</b> ${esc(x.lage)}</p>
-    <div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,x.k)}<div><small>${l}</small><b>${esc(x[f].x)}</b><span>${esc(x[f].i)}</span></div></div>`).join('')}</div>
+    <div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,x.k)}<div><small>${l}</small><b>${esc(x[f].x)}</b><span>${esc(x[f].i)}</span>${phTag(x.id,f)}</div></div>`).join('')}</div>
     <details><summary>Gut zu wissen</summary><ul>${x.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></details>
     <details><summary>Zahlen zum Staunen (musst du nicht können)</summary><dl class="facts">${x.num.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`}
   if(p=='o'){const x=OCE.find(v=>v.id==c);
@@ -493,7 +534,7 @@ const qMarkO=o=>({map:'welt',kind:'choice',hl:'o-'+o.id,bar:'Wie heißt das <em>
 const qWhere=(c,f)=>({map:'welt',kind:'tap',bar:`Auf welchem Kontinent findest du <em>${esc(c[f].a)}</em>? Tippe ihn an.`,target:'w-'+c.id,exp:`${c[f].x}: ${c.n}.`,sol:`${c[f].x}: ${c.n}`});
 const qWhat=(c,f)=>({map:'welt',kind:'choice',hl:'w-'+c.id,bar:FQ[f](c),opts:shuf([c[f].x,...others(CONT.filter(x=>!x[f].noq||f=='landsch'),c,3,x=>x[f].x)]),ans:c[f].x,exp:`${c.n}: ${c[f].x}.`,sol:`${c.n}: ${c[f].x}`});
 const qSup=([q,t])=>({map:'welt',kind:'tap',bar:q+' Tippe auf die Karte.',target:t,exp:`Richtig wäre: ${NAME[t]}.`,sol:q.replace(/<\/?em>/g,'')+' '+NAME[t]});
-function stb(n){const out=[];CONT.forEach(c=>FIELDS.forEach(([f])=>{if(!c[f].noq&&f!='bes')out.push(qWhere(c,f));if(f!='land'||!c[f].noq)out.push(qWhat(c,f))}));return shuf(out).slice(0,n)}
+function stb(n){const out=[];CONT.forEach(c=>{if(photosOK())out.push(qPic(c,pick(['tier','bau'])));FIELDS.forEach(([f])=>{if(!c[f].noq&&f!='bes')out.push(qWhere(c,f));if(f!='land'||!c[f].noq)out.push(qWhat(c,f))})});return shuf(out).slice(0,n)}
 const qTapE=e=>({map:'europa',kind:'tap',bar:`Wo ${vb(e.n,'liegt','liegen')} <em>${nom(e.n)}</em>? Tippe das Land an.`,target:'e-'+e.id,exp:`Hier ${vb(e.n,'liegt','liegen')} ${nom(e.n)}.`,sol:e.n});
 const qMarkE=e=>({map:'europa',kind:'choice',hl:'e-'+e.id,bar:'Welches Land ist <em>orange</em>?',opts:shuf([e.n,...others(EL,e,3,x=>x.n)]),ans:e.n,exp:`Das ${vb(e.n,'ist','sind')} ${nom(e.n)}.`,sol:e.n});
 const qNMap=x=>({map:'de',kind:'tap',bar:`Wo ${vb(x.n,'liegt','liegen')} <em>${nom(x.n)}</em>? Tippe das Land an.`,target:'n-'+x.id,exp:`Hier ${vb(x.n,'liegt','liegen')} ${nom(x.n)}.`,sol:x.n});
@@ -507,6 +548,7 @@ const QZ={
   {k:'wo',n:'Ozeane finden',s:'Tippe das richtige Meer an.',g:()=>shuf(OCE).map(qTapOce)},
   {k:'wm',n:'Was leuchtet da?',s:'Ein Kontinent oder Ozean ist orange.',g:()=>shuf([...CONT.map(qMarkC),...OCE.map(qMarkO)])},
   {k:'ws',n:'Steckbriefe',s:'Tiere, Bauwerke, Länder, Flüsse, Berge, Landschaften.',g:()=>stb(12)},
+  {k:'wp',n:'Fotos erkennen',s:'Welches Tier, welches Bauwerk siehst du?',pic:1,g:()=>shuf(CONT.flatMap(c=>[qPic(c,'tier'),qPic(c,'bau')])).slice(0,10)},
   {k:'wr',n:'Rekorde',s:'Größter, kleinster, kältester Kontinent …',g:()=>shuf(SUP).map(qSup)},
   {k:'wx',n:'Gemischt',s:'12 bunte Fragen zur ganzen Welt.',g:()=>shuf([...shuf(CONT).slice(0,3).map(qTapCont),...shuf(OCE).slice(0,2).map(qTapOce),qMarkC(pick(CONT)),...stb(4),...shuf(SUP).slice(0,2).map(qSup)])}],
  europa:[{k:'ef',n:'Länder finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(EL).slice(0,12).map(qTapE)},
@@ -530,7 +572,7 @@ const Q={};
 function passport(){return `<div class="pass"><h3>Dein Reisepass</h3><div class="stamps">${Object.keys(SECN).map(s=>`<div class="stp${P.stamp[s]?' on':''}">${SECN[s]}</div>`).join('')}</div><p class="tip" style="color:#d6e6f0">Schaffe in einem Quiz mindestens 8 von 10 Punkten, dann bekommst du einen Stempel.</p></div>`}
 function menu(){
   clearTimeout(Q.tm);Q.q=null;bar.hidden=true;document.body.classList.add('quiz');
-  const k=S.sec,list=QZ[k];
+  const k=S.sec,list=QZ[k].filter(x=>!x.pic||photosOK());
   side.innerHTML=segHTML()+(k=='pruefung'?passport():'')+`<h2>${k=='pruefung'?'Bist du bereit für die Probe?':'Was möchtest du üben?'}</h2>
   <div class="types">${list.map(x=>`<button class="ty${x.big?' big':''}" data-k="${x.k}"><b>${x.n}</b><span>${x.s}</span>${P.best[x.k]?`<i>Bestes Ergebnis: ${esc(P.best[x.k].replace('/',' von '))}</i>`:''}</button>`).join('')}</div>`
   +(k=='pruefung'?'<p class="tip"><strong>Tipp:</strong> Übe zuerst in den Bereichen Welt, Europa und Deutschland. Zahlen wie Einwohner oder Fläche kommen nicht dran.</p>':'');
@@ -546,7 +588,7 @@ function ask(){
     clearMap();setLabels();if(q.hl)mark(q.hl,'hl');
     bar.hidden=false;bar.className='bar';$('#bq').innerHTML=q.bar;$('#bnx').hidden=true;
     side.innerHTML=`<div class="meta"><span>${Q.adv?'Aufgabe':'Frage'} ${Q.i+1} von ${Q.list.length}</span><span>${Q.streak>=2?`<span class="sr">Serie: ${Q.streak}</span> · `:''}${Q.ok} richtig</span></div><div class="prog"><div style="width:${Q.i/Q.list.length*100}%"></div></div>`
-     +(q.kind=='choice'?`<div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:`<div class="hint">Tippe auf die Karte. Mit + kannst du vergrößern.</div>`)
+     +(q.img?phFig(q.img,1):'')+(q.kind=='choice'?`<div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:`<div class="hint">Tippe auf die Karte. Mit + kannst du vergrößern.</div>`)
      +`<div class="row"><button class="go alt" id="qx">${Q.adv?'Zurück zur Reisekarte':'Quiz beenden'}</button></div>`;
     side.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>choose(b));
     $('#qx').onclick=()=>Q.adv?advHome():menu();
@@ -607,7 +649,7 @@ function boom(p){
 
 /* ---------- Abenteuer ---------- */
 const FOX='<svg class="fox" viewBox="0 0 100 100" aria-hidden="true"><polygon points="14,44 20,6 46,26" fill="#ff7a1a"/><polygon points="86,44 80,6 54,26" fill="#ff7a1a"/><polygon points="22,34 24,16 38,27" fill="#ffd0a6"/><polygon points="78,34 76,16 62,27" fill="#ffd0a6"/><ellipse cx="50" cy="58" rx="36" ry="31" fill="#ff9a3c"/><path d="M15 62Q28 92 50 90Q72 92 85 62Q70 74 50 72Q30 74 15 62Z" fill="#fff"/><circle cx="37" cy="54" r="4.5" fill="#13212b"/><circle cx="63" cy="54" r="4.5" fill="#13212b"/><circle cx="38.5" cy="52.5" r="1.5" fill="#fff"/><circle cx="64.5" cy="52.5" r="1.5" fill="#fff"/><ellipse cx="50" cy="70" rx="6" ry="4.5" fill="#13212b"/></svg>';
-const contCard=c=>`<div class="info"><div class="t"><span class="dot" style="--k:${c.k}"></span><h2>${c.n}</h2></div><div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,c.k)}<div><small>${l}</small><b>${esc(c[f].x)}</b><span>${esc(c[f].i)}</span></div></div>`).join('')}</div></div>`;
+const contCard=c=>`<div class="info"><div class="t"><span class="dot" style="--k:${c.k}"></span><h2>${c.n}</h2></div><div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,c.k)}<div><small>${l}</small><b>${esc(c[f].x)}</b><span>${esc(c[f].i)}</span>${phTag(c.id,f)}</div></div>`).join('')}</div></div>`;
 const oceCard=o=>`<div class="info"><div class="t"><span class="dot" style="--k:${o.k}"></span><h2>${o.n}</h2></div><p>Auch genannt: <b>${o.alt}</b></p><p><b>Lage:</b> ${esc(o.lage)}</p><p>${esc(o.f)}</p></div>`;
 const regCard=(r,l)=>`<div class="info"><h2>${r=='Mitte'?'Mitte':r}</h2><dl class="facts">${l.map(e=>`<dt>${flag(e.id)}${esc(e.n)}</dt><dd>${esc(e.c)}</dd>`).join('')}</dl></div>`;
 const nbCard=x=>`<div class="info"><div class="t">${flag(x.id)}<h2>${x.n}</h2></div><dl class="facts"><dt>Hauptstadt</dt><dd>${x.c}</dd><dt>Lage</dt><dd>im ${x.d} von Deutschland</dd></dl></div>`;
@@ -618,7 +660,7 @@ const SEEN=[];
 const CHS=[
  {id:'k',t:'Kapitel 1',n:'Der Sturm und die 7 Kontinente',s:'Finde die Kontinente und lerne Tiere, Bauwerke und Berge kennen.',scenes:[
   {map:'welt',say:'Oh nein! Ein riesiger Sturm hat die Weltkarte in Stücke gerissen! Ich bin <b>Flo</b>, dein Kompass-Fuchs. Mit unserem Luftschiff <b>Wolke 7</b> sammeln wir alle Kartenstücke wieder ein. Zuerst besuchen wir die <b>7 Kontinente</b>. Bist du dabei?',btn:'Los geht’s!'},
-  ...byId(CONT,['eu','af','as','au','na','sa','an']).map(c=>({map:'welt',sel:['w-'+c.id],say:`Wir landen <b>${c.in}</b>! ${esc(c.lage)} Schau dir genau an, was es hier gibt. Gleich suchen wir den Kontinent und ich stelle dir Fragen.`,card:()=>contCard(c),qs:()=>[qTapCont(c),...fq(c).map(f=>qWhat(c,f))]})),
+  ...byId(CONT,['eu','af','as','au','na','sa','an']).map(c=>({map:'welt',sel:['w-'+c.id],say:`Wir landen <b>${c.in}</b>! ${esc(c.lage)} Schau dir genau an, was es hier gibt. Gleich suchen wir den Kontinent und ich stelle dir Fragen.`,card:()=>contCard(c),qs:()=>{const a=[qTapCont(c),...fq(c).map(f=>qWhat(c,f))];if(photosOK())a[2]=qPic(c,pick(['tier','bau']));return a}})),
   {map:'welt',say:'Geschafft! Alle <b>7 Kontinente</b> sind wieder auf der Karte. Das erste große Kartenstück hängt jetzt an der Wand der Wolke 7. Als Nächstes geht es aufs Wasser – zu den Ozeanen!',btn:'Kapitel abschließen'}]},
  {id:'o',t:'Kapitel 2',n:'Auf hoher See',s:'Die 5 Ozeane und die Rekorde der Erde.',stamp:'welt',scenes:[
   {map:'welt',say:'Die Wolke 7 landet auf dem Wasser und wird zum Schiff! Es gibt <b>5 Ozeane</b>. Die drei großen heißen <b>Pazifik, Atlantik</b> und <b>Indischer Ozean</b>. Dazu kommen das <b>Nordpolarmeer</b> und das <b>Südpolarmeer</b>.',btn:'Leinen los!'},
@@ -700,10 +742,14 @@ function advFinish(){
   advHome(`<b>${ch.t} geschafft!</b> ${A.c<CHS.length-1?'Wieder ein Stück der Weltkarte ist gerettet.':'Die ganze Weltkarte ist gerettet. Du bist ein echter Weltreise-Kapitän!'}`);
 }
 
+/* ---------- Fotos: Schalter und Bildnachweise ---------- */
+$('#bnl').innerHTML=Object.values(PH).map(p=>`<li>${esc(p.alt)}: <a href="${p.p}" target="_blank" rel="noopener noreferrer">${esc(p.t)}</a> von ${esc(p.a)}, ${p.lu?`<a href="${p.lu}" target="_blank" rel="noopener noreferrer">${esc(p.l)}</a>`:esc(p.l)}</li>`).join('');
+$('#phs').checked=phOn();
+$('#phs').onchange=e=>{P.ph=e.target.checked;save();location.reload()};
 /* ---------- Fortschritt löschen ---------- */
 $('#del').onclick=e=>{const b=e.currentTarget;
   if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Wirklich löschen? Nochmal tippen';return}
-  P={st:0,best:{},stamp:{},adv:{s:{}}};try{localStorage.removeItem('weltreise-v1')}catch(x){}
+  P={st:0,best:{},stamp:{},adv:{s:{}},ph:P.ph};try{localStorage.removeItem('weltreise-v1')}catch(x){}
   showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.sec=='abenteuer')advHome();else if(S.mode=='quiz'&&!Q.q)menu()};
 
 /* ---------- Offline / Installieren ---------- */

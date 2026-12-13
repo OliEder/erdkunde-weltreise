@@ -23,6 +23,10 @@ Die App ist eine Progressive Web App. Ein Service Worker (`sw.js`) speichert all
 
 Nach Änderungen an der App in `sw.js` die `VERSION` erhöhen, damit installierte Apps die neuen Dateien laden.
 
+## Fotos und Bildnachweise
+
+Zu Tier und Bauwerk jedes Kontinents zeigt die App Fotos von Wikimedia Commons (CC0, CC BY, CC BY-SA oder gemeinfrei). Sie werden **derzeit extern von Wikimedia geladen** (`thumb.wikimedia.org`, `upload.wikimedia.org`, ohne Referrer) und lassen sich im Bereich „Datenschutz“ der App ausschalten. Urheber und Lizenz stehen unter jedem Foto und im Bereich „Bildnachweise“. Geplant: die Fotos lokal ins Repo legen (Ordner `photos/`), dann entfällt der externe Zugriff. Die Daten stehen in `index.html` (`PH`).
+
 ## Datenschutz
 
 - Keine Anmeldung, kein Tracking, keine Cookies, keine Werbung.

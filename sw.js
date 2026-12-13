@@ -1,6 +1,6 @@
 // Service Worker: speichert alle Dateien der App, damit sie offline läuft.
 // Bei jeder Änderung an der App VERSION erhöhen, dann holen sich installierte Apps die neuen Dateien.
-const VERSION = 'weltreise-v4';
+const VERSION = 'weltreise-v5';
 const FILES = [
   './',
   'index.html',
