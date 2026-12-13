@@ -9,7 +9,12 @@ Lern-App für die 4. Klasse (HSU): Kontinente und Ozeane, Länder Europas sowie 
 - **Deutschland:** die 9 Nachbarländer mit genauer Lage und Hauptstädten, Quiz.
 - **Prüfung:** 20 gemischte Fragen aus allen Bereichen.
 
-Sterne und Reisepass-Stempel werden nur im Browser gespeichert (localStorage).
+## Datenschutz
+
+- Keine Anmeldung, kein Tracking, keine Cookies, keine Werbung.
+- Keine externen Dienste: Schriften (Fredoka, Nunito; SIL Open Font License, siehe `fonts/`) und Karten liegen im Repo. Eine Content-Security-Policy verhindert, dass die Seite Inhalte von anderen Servern lädt.
+- Sterne, Bestergebnisse und Reisepass-Stempel werden nur lokal im Browser gespeichert (localStorage) und lassen sich in der App unter „Datenschutz“ löschen.
+- Beim Hosting auf GitHub Pages verarbeitet GitHub technisch notwendige Verbindungsdaten (z. B. IP-Adresse), siehe [GitHub-Datenschutzerklärung](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Starten
 

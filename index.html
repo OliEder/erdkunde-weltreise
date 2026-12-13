@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Erdkunde-Weltreise</title>
 <meta name="claude:search" content="Bunte Lern-App für die 4. Klasse (HSU) mit Weltkarte, Europakarte und Karte der Nachbarländer Deutschlands. Kinder entdecken Kontinente und Ozeane mit Steckbriefen (Tier, Bauwerk, Land, Fluss, Berg, Landschaft, Besonderheit), finden Länder Europas und lernen die Nachbarländer mit Hauptstädten. Quizze mit Antippen auf der Karte, Sternen, Serien und Reisepass-Stempeln, dazu ein Prüfungs-Quiz – ähnlich einem Erdkunde-Lernspiel oder Geografie-Quiz.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
+@font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka.woff2) format('woff2-variations')}
+@font-face{font-family:Nunito;font-style:normal;font-display:swap;font-weight:200 1000;src:url(fonts/nunito.woff2) format('woff2-variations')}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1720);--ink:light-dark(#10212b,#e8f1f6);--soft:light-dark(#566872,#a3b6c2);--line:light-dark(#dde6ec,#24394a);--card:light-dark(#f2f8fb,#112433);--top:light-dark(#0e4f75,#0c3350);--acc:#ff7a1a;--ok:#1fa75c;--bad:#e5484d;--sea:light-dark(#a9d8ea,#143a50);--seaq:light-dark(#b9e0ef,#173f55);--land:light-dark(#e4e0d6,#2c3b45);--neu:light-dark(#f4efe3,#4b5d69);--de:light-dark(#33415c,#5a6f96)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -158,6 +160,24 @@ details ul{margin:4px 0 10px;padding-left:1.2em}
 </style>
 <section class="pan" id="side"></section>
 </main>
+
+<style>
+footer{max-width:1240px;margin:8px auto 24px;padding:0 16px;color:var(--soft);font-size:15px}
+footer details{background:var(--card);border-radius:16px;padding:4px 16px}
+footer summary{color:var(--ink)}
+footer p{margin:0 0 10px;max-width:70ch}
+footer a{color:inherit}
+#del{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:800;margin-bottom:12px}
+#del.warn{border-color:var(--bad);color:var(--bad)}
+</style>
+<footer>
+  <details id="ds"><summary>Datenschutz</summary>
+    <p><strong>Diese App sammelt keine Daten.</strong> Es gibt keine Anmeldung, kein Tracking, keine Cookies und keine Werbung. Schriften und Karten liegen mit auf dieser Seite, es werden keine fremden Dienste geladen.</p>
+    <p>Deine Sterne, Bestergebnisse und Reisepass-Stempel werden nur auf diesem Gerät im Browser gespeichert (localStorage). Sie werden nirgendwohin übertragen. Du kannst sie hier jederzeit löschen:</p>
+    <button id="del">Sterne und Stempel löschen</button>
+    <p>Beim Aufruf der Seite erhält der Server, auf dem sie liegt, technisch notwendige Verbindungsdaten wie die IP-Adresse. Liegt die App auf GitHub Pages, ist das GitHub; dafür gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
+  </details>
+</footer>
 
 <script>
 {
@@ -323,7 +343,7 @@ function buildDe(d){
   s+=`<circle class="hit" data-id="n-lu" cx="${d.cap.lu[0]-2}" cy="${d.cap.lu[1]-6}" r="15"/>`;
   s+=ns.map(id=>{const [x,y]=d.cap[id],o=capOff[id];return `<circle data-cap="n-${id}" class="cd" cx="${x}" cy="${y}" r="${id=='de'?6:5}"/><text data-cap="n-${id}" class="cn" x="${x+o[0]}" y="${y+o[1]}" font-size="14" stroke-width="3.5" style="text-anchor:${o[2]}">${esc(by[id].c)}</text>`}).join('');
   s+=ns.map(id=>tx('n-'+id,'ln'+(id=='de'?' ldark':''),...d.lab[id],17,by[id].n)).join('');
-  s+=`<g class="comp" transform="translate(745,800)"><circle r="30" fill="var(--bg)" opacity=".85"/><path d="M0-24L7 0L0-5L-7 0Z" fill="var(--acc)"/><path d="M0 24L7 0L0 5L-7 0Z" fill="var(--soft)"/><text y="-34" font-size="15">N</text></g>`;
+  s+=`<g class="comp" transform="translate(55,800)"><circle r="30" fill="var(--bg)" opacity=".85"/><path d="M0-24L7 0L0-5L-7 0Z" fill="var(--acc)"/><path d="M0 24L7 0L0 5L-7 0Z" fill="var(--soft)"/><text y="-34" font-size="15">N</text></g>`;
   return s;
 }
 function showMap(k){
@@ -538,6 +558,12 @@ function boom(p){
   for(let i=0;i<16;i++){const s=document.createElement('span');s.className='cf';const a=Math.random()*Math.PI*2,d=50+Math.random()*90;
     s.style.cssText=`left:${p.x}px;top:${p.y}px;background:${pick(cols)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-40}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
 }
+
+/* ---------- Fortschritt löschen ---------- */
+$('#del').onclick=e=>{const b=e.currentTarget;
+  if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Wirklich löschen? Nochmal tippen';return}
+  P={st:0,best:{},stamp:{}};try{localStorage.removeItem('weltreise-v1')}catch(x){}
+  showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.mode=='quiz'&&!Q.q)menu()};
 
 /* ---------- Start ---------- */
 const h0=(location.hash||'').slice(1);
