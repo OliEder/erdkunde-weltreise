@@ -210,6 +210,11 @@ footer a{color:inherit}
 .phs{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:800;color:var(--ink)}.phs input{width:22px;height:22px}
 #bnl{font-size:14px;padding-left:1.2em;display:grid;gap:4px;margin:0 0 10px}
 </style>
+<style>
+.nerd{background:var(--card);border:2px dashed var(--acc);border-radius:18px;padding:14px;display:grid;gap:8px}
+.nerd b{font-family:Fredoka,sans-serif;font-size:20px}.nerd span{color:var(--soft);font-size:15px}
+.nerd ul{margin:4px 0 10px;padding-left:1.2em;display:grid;gap:6px}
+</style>
 <footer>
   <details id="ap"><summary>App installieren und offline nutzen</summary>
     <p>Einmal installiert, funktioniert die Weltreise auch ohne Internet – zum Beispiel im Auto oder im Urlaub.</p>
@@ -363,6 +368,7 @@ const flag=id=>FL[id]?`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">
 let P={st:0,best:{},stamp:{}};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem('weltreise-v1')||'{}'))}catch(e){}
 if(!P.adv||!P.adv.s)P.adv={s:{}};
+if(!P.nerd)P.nerd={};
 const save=()=>{try{localStorage.setItem('weltreise-v1',JSON.stringify(P))}catch(e){}};
 const showStars=()=>$('#st').textContent=P.st;
 showStars();
@@ -399,6 +405,63 @@ const phTag=(cid,f)=>PHK[cid+f]?phFig(PHK[cid+f]):'';
 document.addEventListener('error',e=>{const f=e.target&&e.target.closest&&e.target.closest('.ph');if(f&&e.target.tagName=='IMG')f.remove()},true);
 if(phOn()){const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{PH_OK=true};im.src=PH.eiffel.u}
 const qPic=(c,f)=>({map:'welt',kind:'choice',img:PHK[c.id+f],bar:f=='tier'?'Welches <em>Tier</em> siehst du auf dem Foto?':'Welches <em>Bauwerk</em> siehst du auf dem Foto?',opts:shuf([c[f].x,...others(CONT,c,3,x=>x[f].x)]),ans:c[f].x,exp:`Auf dem Foto: ${c[f].x}. Das gehört zu ${nom(c.n)}.`,sol:`${c.n}: ${c[f].x}`});
+
+/* ---------- Nerd-Wissen (Bonus, kommt nicht in der Prüfung dran) ---------- */
+const NERD=[
+ ['wasser','welt','Wie viel der Erdoberfläche ist von Wasser bedeckt?','etwa zwei Drittel',['etwa ein Drittel','etwa die Hälfte','fast alles'],'Rund 71 Prozent der Erde sind von Wasser bedeckt, also etwa zwei Drittel. Von oben sieht die Erde deshalb ziemlich blau aus.'],
+ ['antwohn','welt','Auf welchem Kontinent wohnt niemand dauerhaft, es leben nur Forschende?','Antarktis',['Australien','Europa','Südamerika'],'In der Antarktis gibt es keine Städte. Dort leben nur Forscherinnen und Forscher in Stationen, oft nur für einige Monate.'],
+ ['everest','welt','Wie hoch ist der Mount Everest ungefähr?','rund 8.800 Meter',['rund 4.800 Meter','rund 6.200 Meter','rund 12.000 Meter'],'Der Mount Everest in Asien ist mit etwa 8.849 Metern der höchste Berg der Erde. Die Zugspitze hat zum Vergleich knapp 3.000 Meter.'],
+ ['kili','welt','Der Kilimandscharo in Afrika liegt nahe am Äquator. Was liegt auf seinem Gipfel?','Schnee und Eis',['Regenwald','Wüstensand','ein heißer See'],'Obwohl es in Afrika oft heiß ist, ist der Kilimandscharo so hoch, dass oben Schnee und Gletscher liegen.'],
+ ['joey','welt','Wie nennt man ein junges Känguru?','Joey',['Frischling','Küken','Welpe'],'Ein junges Känguru heißt Joey. Es wächst monatelang im Beutel seiner Mutter heran.'],
+ ['pinguin','welt','Wer brütet beim Kaiserpinguin das Ei aus?','das Männchen',['das Weibchen','beide im Stundenwechsel','der warme Schnee'],'Das Pinguin-Männchen balanciert das Ei auf seinen Füßen und wärmt es unter einer Bauchfalte, mitten im eisigen Winter der Antarktis.'],
+ ['amazonas','welt','Welcher Fluss führt die meisten Wassermassen der Erde?','Amazonas',['Nil','Rhein','Mississippi'],'Der Amazonas in Südamerika führt mehr Wasser als jeder andere Fluss. Er fließt durch den größten Regenwald der Erde.'],
+ ['sahara','welt','Was ist die Sahara?','die größte heiße Wüste der Erde',['das größte Gebirge Afrikas','der größte See Afrikas','der größte Regenwald Afrikas'],'Die Sahara in Afrika ist die größte heiße Wüste der Erde. Sie ist fast so groß wie ganz Europa.'],
+ ['eiswueste','welt','Welche ist die größte Wüste der Erde, wenn man auch Eiswüsten zählt?','die Antarktis',['die Sahara','die Gobi','die Arabische Wüste'],'Eine Wüste ist ein Ort mit sehr wenig Niederschlag. Das gilt auch für die kalte Antarktis, die deshalb die größte Wüste der Erde ist.'],
+ ['pazifik','welt','Welcher Ozean ist so groß, dass alle Kontinente zusammen hineinpassen würden?','Pazifischer Ozean',['Atlantischer Ozean','Indischer Ozean','Nordpolarmeer'],'Der Pazifik bedeckt mehr Fläche als alles Land der Erde zusammen.'],
+ ['marianen','welt','Wie heißt die tiefste Stelle im Meer?','Marianengraben',['Puerto-Rico-Graben','Javagraben','Kurilengraben'],'Der Marianengraben im Pazifik ist fast 11.000 Meter tief. Der Mount Everest würde darin komplett verschwinden.'],
+ ['groenland','welt','Welche ist die größte Insel der Erde?','Grönland',['Island','Madagaskar','Neuseeland'],'Grönland ist die größte Insel der Erde. Der größte Teil ist von dickem Eis bedeckt.'],
+ ['nordpol','welt','Was liegt unter dem Eis am Nordpol?','Meer',['Land','ein Gebirge','ein Vulkan'],'Am Nordpol schwimmt Eis auf dem Nordpolarmeer. Am Südpol ist es umgekehrt: Dort liegt Land unter dem Eis, die Antarktis.'],
+ ['aus','welt','Welcher Kontinent besteht fast nur aus einem einzigen Land?','Australien',['Afrika','Europa','Asien'],'Australien ist zugleich ein Kontinent und ein Land.'],
+ ['inka','welt','Wer baute die Stadt Machu Picchu?','die Inka',['die Maya','die Azteken','die Römer'],'Machu Picchu in Südamerika wurde vor über 500 Jahren von den Inka hoch oben in den Anden gebaut.'],
+ ['pyra','welt','Wofür bauten die Ägypter die Pyramiden?','als Gräber für Pharaonen',['als Getreidespeicher','als Leuchttürme','als Schulen'],'Pyramiden waren riesige Gräber für Pharaonen, die Könige Ägyptens. Die große Pyramide von Gizeh ist über 4.500 Jahre alt.'],
+ ['mauer','welt','Stimmt es, dass man die Chinesische Mauer mit bloßem Auge vom Weltraum sieht?','Nein, das ist ein Mythos',['Ja, sie ist das größte Bauwerk der Welt','Ja, aber nur bei Vollmond','Ja, aber nur im Winter'],'Die Mauer ist zwar sehr lang, aber an den meisten Stellen nur wenige Meter breit. Astronauten können sie mit bloßem Auge nicht erkennen.'],
+ ['freiheit','welt','Aus welchem Land kam die Freiheitsstatue als Geschenk an die USA?','Frankreich',['England','Deutschland','Spanien'],'Frankreich schenkte den USA die Freiheitsstatue. Das Eisengerüst im Inneren baute Gustave Eiffel, dessen Firma auch den Eiffelturm baute.'],
+ ['eiffel2','welt','Warum ist der Eiffelturm im Sommer etwas höher als im Winter?','Das Eisen dehnt sich bei Wärme aus',['Er wird jeden Sommer aufgepumpt','Im Sommer kommt eine Spitze dazu','Das stimmt gar nicht'],'Metall dehnt sich bei Hitze aus. Dadurch wird der Eiffelturm im Sommer um bis zu 15 Zentimeter höher.'],
+ ['segel','welt','Woran erinnert das Dach des Opernhauses von Sydney?','an Segel',['an Flügel','an Wolken','an Zelte'],'Das Dach sieht aus wie weiße Segel. Das passt gut, denn das Opernhaus steht direkt am Hafen von Sydney.'],
+ ['frisch','welt','Was haben junge Wildschweine auf dem Rücken?','helle Streifen',['bunte Punkte','kleine Stacheln','Flügelchen'],'Junge Wildschweine heißen Frischlinge. Ihr Fell hat helle Längsstreifen, die sie im Wald gut tarnen.'],
+ ['giraffenhals','welt','Wie viele Halswirbel hat eine Giraffe?','7',['3','12','25'],'Eine Giraffe hat sieben Halswirbel, genauso viele wie ein Mensch. Ihre Wirbel sind nur riesig lang.'],
+ ['anakonda','welt','Wie fängt eine Anakonda ihre Beute?','Sie erwürgt sie',['Sie vergiftet sie','Sie sticht mit dem Schwanz','Sie jagt im Rudel'],'Die Anakonda ist nicht giftig. Sie schlingt sich um ihre Beute und drückt so fest zu, dass sie sie erwürgt.'],
+ ['adler','welt','Welcher Staat hat den Weißkopfseeadler als Wappentier?','die USA',['Kanada','Mexiko','Deutschland'],'Der Weißkopfseeadler ist das Wappentier der USA. Er lebt in Nordamerika und ist an seinem weißen Kopf zu erkennen.'],
+ ['vatikan','europa','Welches ist das kleinste Land Europas?','Vatikanstadt',['Luxemburg','Malta','Monaco'],'Die Vatikanstadt mitten in Rom ist das kleinste Land der Erde. Dort lebt der Papst. Monaco ist das zweitkleinste.'],
+ ['russland','europa','Welches Land ist das größte der Erde?','Russland',['China','Kanada','die USA'],'Russland ist das größte Land der Erde. Es liegt in Europa und in Asien, gehört also zu zwei Kontinenten.'],
+ ['stiefel','europa','Welches Land sieht auf der Karte aus wie ein Stiefel?','Italien',['Spanien','Griechenland','Polen'],'Italien hat die Form eines Stiefels. Die Insel Sizilien liegt direkt vor der Stiefelspitze.'],
+ ['island','europa','Welches Land in Europa hat viele Vulkane und heiße Quellen?','Island',['Polen','Dänemark','Belgien'],'Auf Island brechen immer wieder Vulkane aus, und es gibt Geysire, die heißes Wasser in die Luft spritzen.'],
+ ['lego','europa','Aus welchem Land kommen die LEGO-Steine?','Dänemark',['Schweden','die Niederlande','Deutschland'],'LEGO wurde in Dänemark erfunden. Der Name kommt von den dänischen Wörtern „leg godt“, das heißt „spiel gut“.'],
+ ['deich','europa','Was schützt die Niederlande vor dem Meer?','Deiche',['Berge','Wüsten','Mauern aus Eis'],'Ein großer Teil der Niederlande liegt so tief, dass das Meer das Land überfluten würde. Deiche und Dünen halten das Wasser zurück.'],
+ ['quadrat','europa','Welches Land hat eine quadratische Flagge?','Schweiz',['Frankreich','Österreich','Polen'],'Die Flagge der Schweiz ist rot mit einem weißen Kreuz und quadratisch. Fast alle anderen Länder haben rechteckige Flaggen.'],
+ ['iberien','europa','Welche zwei Länder liegen auf der Iberischen Halbinsel?','Spanien und Portugal',['Italien und Griechenland','Frankreich und Spanien','Portugal und Irland'],'Spanien und Portugal teilen sich die Iberische Halbinsel im Südwesten Europas.'],
+ ['olympia','europa','In welchem Land fanden die ersten Olympischen Spiele der Antike statt?','Griechenland',['Italien','Ägypten','die Türkei'],'Die antiken Olympischen Spiele gab es in Olympia in Griechenland. Das ist über 2.700 Jahre her.'],
+ ['links','europa','Auf welcher Straßenseite fährt man in Großbritannien?','links',['rechts','in der Mitte','abwechselnd'],'In Großbritannien herrscht Linksverkehr. Das Lenkrad im Auto sitzt deshalb rechts.'],
+ ['krawatte','europa','Das Wort „Krawatte“ erinnert an die Menschen aus welchem Land?','Kroatien',['Kuba','Kanada','Kenia'],'Kroatische Soldaten trugen früher bunte Halstücher. Das Wort Krawatte kommt vom französischen „cravate“, dem Wort für „Kroate“.'],
+ ['fjord','europa','Wie heißen die tiefen, schmalen Meeresbuchten in Norwegen?','Fjorde',['Geysire','Lagunen','Atolle'],'Fjorde sind lange Meeresarme zwischen steilen Bergen. Gletscher haben sie vor langer Zeit ausgeschürft.'],
+ ['donau','europa','Durch wie viele Länder fließt die Donau?','10',['3','5','15'],'Die Donau fließt durch 10 Länder, mehr als jeder andere Fluss der Erde. Sie beginnt in Deutschland und endet im Schwarzen Meer.'],
+ ['mauer_b','de','Welche deutsche Stadt war früher durch eine Mauer geteilt?','Berlin',['München','Hamburg','Köln'],'Von 1961 bis 1989 teilte eine Mauer die Stadt Berlin. Seit 1990 ist Deutschland wieder ein Land mit der Hauptstadt Berlin.'],
+ ['zugspitze','de','Wie heißt der höchste Berg Deutschlands?','Zugspitze',['Watzmann','Feldberg','Brocken'],'Die Zugspitze in Bayern ist mit fast 3.000 Metern der höchste Berg Deutschlands. Auf dem Gipfel verläuft die Grenze zu Österreich.'],
+ ['bayern','de','Welches Bundesland ist das größte?','Bayern',['Niedersachsen','Baden-Württemberg','Brandenburg'],'Bayern ist das größte Bundesland. Es grenzt an Tschechien, Österreich und die Schweiz.'],
+ ['sechzehn','de','Wie viele Bundesländer hat Deutschland?','16',['9','12','20'],'Deutschland hat 16 Bundesländer, drei davon sind Stadtstaaten.'],
+ ['stadtstaaten','de','Welche drei Bundesländer sind Stadtstaaten?','Berlin, Hamburg und Bremen',['Berlin, München und Köln','Hamburg, Bremen und Dresden','Berlin, Leipzig und Hamburg'],'Berlin, Hamburg und Bremen sind Städte und Bundesländer zugleich.'],
+ ['meere','de','An welche zwei Meere grenzt Deutschland?','Nordsee und Ostsee',['Nordsee und Mittelmeer','Ostsee und Schwarzes Meer','Atlantik und Ostsee'],'Im Norden hat Deutschland Küsten an der Nordsee und an der Ostsee. Die Nordsee gehört zum Atlantischen Ozean.'],
+ ['bodensee','de','Welche drei Länder grenzen an den Bodensee?','Deutschland, Österreich und die Schweiz',['Deutschland, Frankreich und die Schweiz','Deutschland, Italien und Österreich','Deutschland, Österreich und Liechtenstein'],'Am Bodensee treffen Deutschland, Österreich und die Schweiz aufeinander. Er ist der größte See, an dem Deutschland Anteil hat.'],
+ ['dreiland','de','Bei Aachen treffen sich drei Länder. Deutschland und welche zwei?','Belgien und die Niederlande',['Frankreich und Luxemburg','Luxemburg und Belgien','Dänemark und Polen'],'Beim Dreiländerpunkt nahe Aachen stoßen Deutschland, Belgien und die Niederlande zusammen.'],
+ ['kurz','de','Welches Nachbarland hat die kürzeste Grenze mit Deutschland?','Dänemark',['Luxemburg','Belgien','die Schweiz'],'Die Grenze zu Dänemark ist nur etwa 70 Kilometer lang, die kürzeste aller Nachbarn.'],
+ ['flagge','de','Welche Farben hat die deutsche Flagge von oben nach unten?','Schwarz, Rot, Gold',['Rot, Weiß, Schwarz','Gold, Rot, Schwarz','Schwarz, Weiß, Rot'],'Schwarz-Rot-Gold: Merk dir „Schwarz bleibt oben“. Die Farben gelten seit über 170 Jahren als Zeichen für Freiheit und Einheit.']
+];
+const NCAT={welt:'welt',europa:'europa',de:'de'};
+const nerdQ=n=>({map:n[1],kind:'choice',nerd:n[0],bar:'<em>Nerd-Wissen:</em> '+n[2],opts:shuf([n[3],...n[4]]),ans:n[3],exp:n[5],sol:n[2]+' '+n[3]});
+const nerdNew=c=>NERD.filter(n=>n[1]==c&&!P.nerd[n[0]]);
+const nerdList=c=>{const all=NERD.filter(n=>n[1]==c),nw=shuf(all.filter(n=>!P.nerd[n[0]])),old=shuf(all.filter(n=>P.nerd[n[0]]));return nw.concat(old).slice(0,6).map(nerdQ)};
+const nerdTitle=k=>k<5?'Nerd-Neuling':k<15?'Wissens-Entdecker':k<30?'Atlas-Profi':'Nerd-Meister';
+const nerdCorner=()=>{const got=NERD.filter(n=>P.nerd[n[0]]),k=got.length;return `<div class="nerd"><b>Nerd-Ecke: ${nerdTitle(k)}</b><span>${k} von ${NERD.length} Nerd-Fakten gesammelt. Das ist Zusatzwissen und kommt in der Probe nicht dran. Für jede neue richtige Antwort gibt es 3 Sterne.</span>${k?`<details><summary>Dein Nerd-Buch</summary><ul>${got.map(n=>`<li>${esc(n[5])}</li>`).join('')}</ul></details>`:'<span>Du findest Nerd-Fragen in den Quiz-Bereichen und nach jeder Station im Abenteuer.</span>'}</div>`};
 
 /* ---------- Karten ---------- */
 const FILES={welt:'world.json',europa:'europe.json',de:'nachbarn.json'};
@@ -549,12 +612,15 @@ const QZ={
   {k:'wm',n:'Was leuchtet da?',s:'Ein Kontinent oder Ozean ist orange.',g:()=>shuf([...CONT.map(qMarkC),...OCE.map(qMarkO)])},
   {k:'ws',n:'Steckbriefe',s:'Tiere, Bauwerke, Länder, Flüsse, Berge, Landschaften.',g:()=>stb(12)},
   {k:'wp',n:'Fotos erkennen',s:'Welches Tier, welches Bauwerk siehst du?',pic:1,g:()=>shuf(CONT.flatMap(c=>[qPic(c,'tier'),qPic(c,'bau')])).slice(0,10)},
+  {k:'zw',n:'Nerd-Wissen',s:'Extra-Fragen mit Bonus-Sternen. Das musst du nicht können!',g:()=>nerdList('welt')},
   {k:'wr',n:'Rekorde',s:'Größter, kleinster, kältester Kontinent …',g:()=>shuf(SUP).map(qSup)},
   {k:'wx',n:'Gemischt',s:'12 bunte Fragen zur ganzen Welt.',g:()=>shuf([...shuf(CONT).slice(0,3).map(qTapCont),...shuf(OCE).slice(0,2).map(qTapOce),qMarkC(pick(CONT)),...stb(4),...shuf(SUP).slice(0,2).map(qSup)])}],
- europa:[{k:'ef',n:'Länder finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(EL).slice(0,12).map(qTapE)},
+ europa:[{k:'ze',n:'Nerd-Wissen',s:'Extra-Fragen mit Bonus-Sternen. Das musst du nicht können!',g:()=>nerdList('europa')},
+  {k:'ef',n:'Länder finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(EL).slice(0,12).map(qTapE)},
   {k:'ee',n:'Länder erkennen',s:'Welches Land ist orange?',g:()=>shuf(EL).slice(0,12).map(qMarkE)},
   {k:'ex',n:'Gemischt',s:'12 Fragen zu Europa.',g:()=>shuf(EL).slice(0,12).map(e=>Math.random()<.5?qTapE(e):qMarkE(e))}],
- de:[{k:'nm',n:'Nachbarn finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(NB).map(qNMap)},
+ de:[{k:'zd',n:'Nerd-Wissen',s:'Extra-Fragen mit Bonus-Sternen. Das musst du nicht können!',g:()=>nerdList('de')},
+  {k:'nm',n:'Nachbarn finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(NB).map(qNMap)},
   {k:'nn',n:'Land erkennen',s:'Welches Nachbarland ist orange?',g:()=>shuf(NB).map(qNName)},
   {k:'nc',n:'Hauptstädte',s:'Welche Stadt ist die Hauptstadt?',g:()=>shuf([...NB.map(qNCap),qBerlin()])},
   {k:'ny',n:'Stadt zuordnen',s:'Zu welchem Land gehört die Hauptstadt?',g:()=>shuf(NB).map(qNCity)},
@@ -580,7 +646,7 @@ function menu(){
   side.querySelectorAll('.ty').forEach(b=>b.onclick=()=>{const t=list.find(x=>x.k==b.dataset.k);start(t.k,t.g())});
   showMap(k=='pruefung'?'welt':k).then(()=>{clearMap();setLabels()});
 }
-function start(key,list,retry){Object.assign(Q,{key,list,i:0,ok:0,streak:0,wrong:[],retry:!!retry,adv:false});ask()}
+function start(key,list,retry){Object.assign(Q,{key,list,i:0,ok:0,streak:0,wrong:[],retry:!!retry,adv:false,bonus:false});ask()}
 function ask(){
   const q=Q.list[Q.i];Q.q=q;Q.done=false;
   showMap(q.map).then(()=>{
@@ -598,20 +664,21 @@ function ask(){
 const PRAISE=['Super!','Klasse!','Richtig!','Spitze!','Genau!','Toll gemacht!'];
 function result(ok,msg,pt){
   Q.done=true;
-  if(ok){Q.ok++;Q.streak++;P.st++;save();showStars();boom(pt)}else{Q.streak=0;Q.wrong.push(Q.q);if(Q.adv&&!Q.q.re){const c=Object.assign({},Q.q,{re:1});if(c.opts)c.opts=shuf(c.opts);Q.list.push(c)}}
+  let nb=0;
+  if(ok){Q.ok++;Q.streak++;P.st++;if(Q.q.nerd&&!P.nerd[Q.q.nerd]){P.nerd[Q.q.nerd]=1;P.st+=2;nb=1}save();showStars();boom(pt)}else{Q.streak=0;Q.wrong.push(Q.q);if(Q.adv&&!Q.bonus&&!Q.q.re){const c=Object.assign({},Q.q,{re:1});if(c.opts)c.opts=shuf(c.opts);Q.list.push(c)}}
   const q=Q.q,id=q.target||q.hl||q.show;
   if(id){const p=PATH(id);if(p){p.classList.remove('hl');p.classList.add('ok')}reveal(id,!!q.cap)}
   bar.className='bar '+(ok?'ok':'bad');
-  $('#bq').innerHTML=(ok?pick(PRAISE)+(Q.streak>=3?` ${Q.streak} richtig hintereinander!`:''):'Leider falsch. ')+' '+esc(msg);
+  $('#bq').innerHTML=(ok?pick(PRAISE)+(Q.streak>=3?` ${Q.streak} richtig hintereinander!`:''):'Leider falsch. ')+' '+esc(msg)+(nb?' Neu im Nerd-Buch: +3 Sterne!':'');
   const nx=$('#bnx');nx.hidden=false;nx.textContent=Q.i+1<Q.list.length||Q.adv?'Weiter':'Ergebnis';
-  if(ok)Q.tm=setTimeout(()=>{if(Q.done&&Q.q===q)next()},1500);
+  if(ok&&!q.nerd)Q.tm=setTimeout(()=>{if(Q.done&&Q.q===q)next()},1500);
 }
 function choose(b){
   if(Q.done)return;const q=Q.q,ok=b.dataset.o==q.ans;
   b.classList.add(ok?'ok':'bad');
   if(!ok)side.querySelectorAll('.ch button').forEach(o=>{if(o.dataset.o==q.ans)o.classList.add('ok')});
   const rc=b.getBoundingClientRect();
-  result(ok,ok?'':q.exp,{x:rc.left+rc.width/2,y:rc.top+rc.height/2});
+  result(ok,ok&&!q.nerd?'':q.exp,{x:rc.left+rc.width/2,y:rc.top+rc.height/2});
 }
 function tapAnswer(id,e){
   const q=Q.q;if(!q||Q.done||q.kind!='tap')return;
@@ -624,10 +691,10 @@ $('#bnx').onclick=()=>next();
 function next(){
   clearTimeout(Q.tm);if(!Q.q)return;Q.i++;
   if(Q.i<Q.list.length)return ask();
-  if(Q.adv){Q.q=null;bar.hidden=true;return advWin()}
+  if(Q.adv){const bo=Q.bonus;Q.bonus=false;Q.q=null;bar.hidden=true;return advWin(bo)}
   Q.q=null;bar.hidden=true;clearMap();
   const n=Q.list.length,pct=Q.ok/n,sc=`${Q.ok}/${n}`;
-  if(!Q.retry){const pb=P.best[Q.key];if(!pb||pct>pb.split('/')[0]/pb.split('/')[1])P.best[Q.key]=sc;if(pct>=.8)P.stamp[S.sec]=true;save()}
+  if(!Q.retry){const pb=P.best[Q.key];if(!pb||pct>pb.split('/')[0]/pb.split('/')[1])P.best[Q.key]=sc;if(pct>=.8&&!Q.list.some(q=>q.nerd))P.stamp[S.sec]=true;save()}
   const rate=pct>=.9?3:pct>=.6?2:1;
   const msg=Q.ok==n?'Alles richtig – du bist ein Weltreise-Profi!':pct>=.8?'Sehr gut! Fast alles gewusst.':pct>=.5?'Gut gemacht! Übe noch die Fehler.':'Nicht aufgeben – mit Üben wird es immer besser!';
   side.innerHTML=`<div class="res"><div class="rate">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" style="fill:${i<=rate?'#ffd23f':'var(--line)'}">${STAR}</svg>`).join('')}</div>
@@ -683,13 +750,14 @@ const CHS=[
   {map:'welt',say:'Der Sturm zieht ab! Die Weltkarte ist wieder ganz. Flo springt vor Freude im Kreis. Du hast alles geschafft!',card:()=>`<div class="cert"><b>Meisterbrief</b><span>Weltreise-Kapitän</span><p>hat alle Kontinente, Ozeane, Länder Europas und die 9 Nachbarn Deutschlands gefunden.</p></div>`,btn:'Reise beenden'}]}
 ];
 CHS.forEach(c=>c.scenes.forEach((s,i)=>s.id=c.id+'-'+i));
+CHS[0].nc='welt';CHS[1].nc='welt';CHS[2].nc='europa';CHS[3].nc='de';
 const WIN=['Spitze! Das Kartenstück gehört uns.','Klasse! Flo wedelt vor Freude mit dem Schwanz.','Super gemacht! Weiter geht’s mit der Wolke 7.','Das war stark! Du kennst dich richtig gut aus.'];
 const done=c=>c.scenes.filter(s=>P.adv.s[s.id]).length;
 const lnk=()=>`<button class="lnk" id="hm">Reisekarte</button>`;
 let A=null;
 function cheer(n){for(let i=0;i<n;i++)setTimeout(()=>boom({x:innerWidth*(.2+.6*Math.random()),y:innerHeight*.3}),i*170)}
 function advHome(msg){
-  S.sec='abenteuer';S.mode='learn';clearTimeout(Q.tm);Q.q=null;Q.adv=false;A=null;
+  S.sec='abenteuer';S.mode='learn';clearTimeout(Q.tm);Q.q=null;Q.adv=false;Q.bonus=false;A=null;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec=='abenteuer'));
   document.body.classList.remove('quiz');bar.hidden=true;
   try{if(location.hash!='#abenteuer')history.replaceState(null,'','#abenteuer')}catch(e){}
@@ -697,6 +765,7 @@ function advHome(msg){
   const text=msg||(fresh?'Hallo! Ich bin <b>Flo</b>, dein Kompass-Fuchs. Ein Sturm hat die Weltkarte zerrissen. Mit dir als Kapitän der <b>Wolke 7</b> fliegen wir los und suchen alle Kartenstücke. Unterwegs lernst du ganz nebenbei die Welt kennen. Wähle ein Kapitel!':all?'Du hast <b>alle Kapitel</b> geschafft! Du darfst jedes Kapitel noch einmal fliegen, zum Beispiel zum Üben vor dem Test.':`Willkommen zurück, Kapitän! Weiter geht’s mit <b>${CHS[nx].t}: ${esc(CHS[nx].n)}</b>.`);
   side.innerHTML=`<div class="say">${FOX}<div class="bub">${text}</div></div>
    <div class="types">${CHS.map((c,i)=>{const d=done(c),n=c.scenes.length;return `<button class="ty${i==nx?' now':''}${d==n?' fin':''}" data-i="${i}"><b>${c.t}: ${esc(c.n)}</b><span>${esc(c.s)}</span><i>${d==n?'Geschafft ✓':d?`${d} von ${n} Stationen`:i==nx?'Hier geht’s los':'Noch offen'}</i></button>`}).join('')}</div>
+   ${nerdCorner()}
    <p class="tip">Du kannst jedes Kapitel jederzeit verlassen und später weiterfliegen. Dein Stand wird auf diesem Gerät gespeichert.</p>`;
   side.querySelectorAll('.ty').forEach(b=>b.onclick=()=>advStart(+b.dataset.i));
   showMap('welt').then(()=>{clearMap();setLabels()});
@@ -722,17 +791,22 @@ function advScene(){
 function advQuiz(){
   const sc=CHS[A.c].scenes[A.i];
   S.mode='quiz';document.body.classList.add('quiz');
-  Object.assign(Q,{key:'adv',list:sc.qs(),i:0,ok:0,streak:0,wrong:[],retry:true,adv:true});ask();
+  Object.assign(Q,{key:'adv',list:sc.qs(),i:0,ok:0,streak:0,wrong:[],retry:true,adv:true,bonus:false});ask();
 }
-function advWin(){
+function advBonus(){
+  const nn=nerdNew(CHS[A.c].nc);if(!nn.length)return;
+  S.mode='quiz';document.body.classList.add('quiz');
+  Object.assign(Q,{key:'adv',list:[nerdQ(pick(nn))],i:0,ok:0,streak:0,wrong:[],retry:true,adv:true,bonus:true});ask();
+}
+function advWin(again){
   const ch=CHS[A.c],sc=ch.scenes[A.i];
   S.mode='learn';document.body.classList.remove('quiz');Q.adv=false;
   P.adv.s[sc.id]=1;save();cheer(3);
   const qsc=ch.scenes.filter(s=>s.qs);
-  side.innerHTML=`<div class="say">${FOX}<div class="bub"><b>${pick(WIN)}</b><br>Du hast ein neues Kartenstück gefunden.</div></div>
+  side.innerHTML=`<div class="say">${FOX}<div class="bub"><b>${again?'Nerd-Bonus erledigt!':pick(WIN)}</b><br>${again?'Weiter geht’s mit der nächsten Station.':'Du hast ein neues Kartenstück gefunden.'}</div></div>
    <div class="pcs" aria-label="Kartenstücke in diesem Kapitel">${qsc.map(s=>`<span class="pc${P.adv.s[s.id]?' on':''}"></span>`).join('')}</div>
-   <div class="row"><button class="go" id="gn">Weiter</button><button class="go alt" id="hm">Reisekarte</button></div>`;
-  $('#gn').onclick=()=>{A.i++;advScene()};$('#hm').onclick=()=>advHome();
+   <div class="row"><button class="go" id="gn">Weiter</button>${nerdNew(ch.nc).length?'<button class="go alt" id="nb">Nerd-Bonus: +3 Sterne</button>':''}<button class="go alt" id="hm">Reisekarte</button></div>`;
+  $('#gn').onclick=()=>{A.i++;advScene()};$('#hm').onclick=()=>advHome();if($('#nb'))$('#nb').onclick=advBonus;
 }
 function advFinish(){
   const ch=CHS[A.c],sc=ch.scenes[A.i];
@@ -749,7 +823,7 @@ $('#phs').onchange=e=>{P.ph=e.target.checked;save();location.reload()};
 /* ---------- Fortschritt löschen ---------- */
 $('#del').onclick=e=>{const b=e.currentTarget;
   if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Wirklich löschen? Nochmal tippen';return}
-  P={st:0,best:{},stamp:{},adv:{s:{}},ph:P.ph};try{localStorage.removeItem('weltreise-v1')}catch(x){}
+  P={st:0,best:{},stamp:{},adv:{s:{}},nerd:{},ph:P.ph};try{localStorage.removeItem('weltreise-v1')}catch(x){}
   showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.sec=='abenteuer')advHome();else if(S.mode=='quiz'&&!Q.q)menu()};
 
 /* ---------- Offline / Installieren ---------- */
