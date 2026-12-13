@@ -197,6 +197,12 @@ footer a{color:inherit}
 .cert{border:4px double #c9a227;border-radius:16px;padding:18px;text-align:center;display:grid;gap:4px;background:light-dark(#fffbe8,#2a2510)}
 .cert b{font-family:Fredoka,sans-serif;font-size:30px;color:#c9a227}.cert span{font-family:Fredoka,sans-serif;font-size:22px}.cert p{margin:0}
 </style>
+<style>
+#upd{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;max-width:560px;margin:auto;background:var(--top);color:#fff;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.3);font-weight:800}
+#upd[hidden]{display:none}#upd span{flex:1 1 200px}
+#upd button{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800}
+</style>
+<div id="upd" hidden role="status"><span>Es gibt eine neue Version der Weltreise.</span><button id="updb">Jetzt aktualisieren</button></div>
 <footer>
   <details id="ap"><summary>App installieren und offline nutzen</summary>
     <p>Einmal installiert, funktioniert die Weltreise auch ohne Internet – zum Beispiel im Auto oder im Urlaub.</p>
@@ -706,8 +712,16 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$
 $('#inst').onclick=()=>{if(!instEvt)return;instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;$('#inst').hidden=true})};
 window.addEventListener('appinstalled',()=>{$('#inst').hidden=true});
 if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost')){
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offl').textContent='Diese Seite ist für die Offline-Nutzung bereit.'}).catch(()=>{});
+  let ctl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(ctl)$('#upd').hidden=false;ctl=true});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});
+    setInterval(chk,3600000);
+    return navigator.serviceWorker.ready;
+  }).then(()=>{$('#offl').textContent='Diese Seite ist für die Offline-Nutzung bereit.'}).catch(()=>{});
 }
+$('#updb').onclick=()=>location.reload();
 
 /* ---------- Start ---------- */
 const h0=(location.hash||'').slice(1);
