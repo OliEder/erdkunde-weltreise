@@ -42,10 +42,11 @@ header{background:var(--top);color:#fff}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="hd">
-  <div class="ht"><div><h1>Erdkunde-Weltreise</h1><p>Kontinente, Ozeane, Europa und Deutschlands Nachbarn</p></div>
+  <div class="ht"><div><h1>Erdkunde-Weltreise</h1><p>Ein Lernabenteuer: Kontinente, Ozeane, Europa und Deutschlands Nachbarn</p></div>
   <div class="stars" title="Gesammelte Sterne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span id="st">0</span></div></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-sec="welt" aria-selected="true">Welt</button>
+    <button role="tab" data-sec="abenteuer" aria-selected="true">Abenteuer</button>
+    <button role="tab" data-sec="welt" aria-selected="false">Welt</button>
     <button role="tab" data-sec="europa" aria-selected="false">Europa</button>
     <button role="tab" data-sec="de" aria-selected="false">Deutschland</button>
     <button role="tab" data-sec="pruefung" aria-selected="false">Prüfung</button>
@@ -180,6 +181,22 @@ footer a{color:inherit}
 #del{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:800;margin-bottom:12px}
 #del.warn{border-color:var(--bad);color:var(--bad)}
 </style>
+
+<style>
+.say{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.fox{width:84px;height:84px;flex:none;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.bub{background:var(--card);border:2px solid var(--line);border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:18px;line-height:1.45}
+.bub b{font-weight:900}
+.lnk{border:0;background:none;color:var(--soft);text-decoration:underline;font-weight:800;min-height:44px;padding:0 4px}
+.ty.now{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,122,26,.25)}
+.ty.fin{border-color:var(--ok)}
+.pcs{display:flex;gap:8px;flex-wrap:wrap}.pc{width:30px;height:30px;border-radius:8px;background:var(--line)}.pc.on{background:#ffd23f}
+.rek{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.facts svg.flag{width:30px;height:20px;border-radius:3px;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.cert{border:4px double #c9a227;border-radius:16px;padding:18px;text-align:center;display:grid;gap:4px;background:light-dark(#fffbe8,#2a2510)}
+.cert b{font-family:Fredoka,sans-serif;font-size:30px;color:#c9a227}.cert span{font-family:Fredoka,sans-serif;font-size:22px}.cert p{margin:0}
+</style>
 <footer>
   <details id="ap"><summary>App installieren und offline nutzen</summary>
     <p>Einmal installiert, funktioniert die Weltreise auch ohne Internet – zum Beispiel im Auto oder im Urlaub.</p>
@@ -193,8 +210,8 @@ footer a{color:inherit}
   </details>
   <details id="ds"><summary>Datenschutz</summary>
     <p><strong>Diese App sammelt keine Daten.</strong> Es gibt keine Anmeldung, kein Tracking, keine Cookies und keine Werbung. Schriften und Karten liegen mit auf dieser Seite, es werden keine fremden Dienste geladen.</p>
-    <p>Deine Sterne, Bestergebnisse und Reisepass-Stempel werden nur auf diesem Gerät im Browser gespeichert (localStorage). Sie werden nirgendwohin übertragen. Du kannst sie hier jederzeit löschen:</p>
-    <button id="del">Sterne und Stempel löschen</button>
+    <p>Deine Sterne, Bestergebnisse, Reisepass-Stempel und dein Stand im Abenteuer werden nur auf diesem Gerät im Browser gespeichert (localStorage). Sie werden nirgendwohin übertragen. Du kannst sie hier jederzeit löschen:</p>
+    <button id="del">Sterne, Stempel und Abenteuer-Stand löschen</button>
     <p>Beim Aufruf der Seite erhält der Server, auf dem sie liegt, technisch notwendige Verbindungsdaten wie die IP-Adresse. Liegt die App auf GitHub Pages, ist das GitHub; dafür gilt die <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</p>
   </details>
 </footer>
@@ -326,6 +343,7 @@ const flag=id=>FL[id]?`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">
 /* ---------- Speicher ---------- */
 let P={st:0,best:{},stamp:{}};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem('weltreise-v1')||'{}'))}catch(e){}
+if(!P.adv||!P.adv.s)P.adv={s:{}};
 const save=()=>{try{localStorage.setItem('weltreise-v1',JSON.stringify(P))}catch(e){}};
 const showStars=()=>$('#st').textContent=P.st;
 showStars();
@@ -405,6 +423,7 @@ function setLabels(){
   map.classList.toggle('shC',!quiz&&cur=='de'&&S.cap);
 }
 function go(sec,mode){
+  if(sec=='abenteuer')return advHome();
   S.sec=sec;S.mode=mode||(sec=='pruefung'?'quiz':'learn');clearTimeout(Q.tm);Q.q=null;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec==sec));
   document.body.classList.toggle('quiz',S.mode=='quiz');bar.hidden=true;
@@ -513,30 +532,30 @@ function menu(){
   side.querySelectorAll('.ty').forEach(b=>b.onclick=()=>{const t=list.find(x=>x.k==b.dataset.k);start(t.k,t.g())});
   showMap(k=='pruefung'?'welt':k).then(()=>{clearMap();setLabels()});
 }
-function start(key,list,retry){Object.assign(Q,{key,list,i:0,ok:0,streak:0,wrong:[],retry:!!retry});ask()}
+function start(key,list,retry){Object.assign(Q,{key,list,i:0,ok:0,streak:0,wrong:[],retry:!!retry,adv:false});ask()}
 function ask(){
   const q=Q.list[Q.i];Q.q=q;Q.done=false;
   showMap(q.map).then(()=>{
     if(Q.q!==q)return;
     clearMap();setLabels();if(q.hl)mark(q.hl,'hl');
     bar.hidden=false;bar.className='bar';$('#bq').innerHTML=q.bar;$('#bnx').hidden=true;
-    side.innerHTML=`<div class="meta"><span>Frage ${Q.i+1} von ${Q.list.length}</span><span>${Q.streak>=2?`<span class="sr">Serie: ${Q.streak}</span> · `:''}${Q.ok} richtig</span></div><div class="prog"><div style="width:${Q.i/Q.list.length*100}%"></div></div>`
+    side.innerHTML=`<div class="meta"><span>${Q.adv?'Aufgabe':'Frage'} ${Q.i+1} von ${Q.list.length}</span><span>${Q.streak>=2?`<span class="sr">Serie: ${Q.streak}</span> · `:''}${Q.ok} richtig</span></div><div class="prog"><div style="width:${Q.i/Q.list.length*100}%"></div></div>`
      +(q.kind=='choice'?`<div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:`<div class="hint">Tippe auf die Karte. Mit + kannst du vergrößern.</div>`)
-     +`<div class="row"><button class="go alt" id="qx">Quiz beenden</button></div>`;
+     +`<div class="row"><button class="go alt" id="qx">${Q.adv?'Zurück zur Reisekarte':'Quiz beenden'}</button></div>`;
     side.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>choose(b));
-    $('#qx').onclick=menu;
+    $('#qx').onclick=()=>Q.adv?advHome():menu();
     if(window.innerWidth<900)bar.scrollIntoView({block:'start',behavior:'smooth'});
   });
 }
 const PRAISE=['Super!','Klasse!','Richtig!','Spitze!','Genau!','Toll gemacht!'];
 function result(ok,msg,pt){
   Q.done=true;
-  if(ok){Q.ok++;Q.streak++;P.st++;save();showStars();boom(pt)}else{Q.streak=0;Q.wrong.push(Q.q)}
+  if(ok){Q.ok++;Q.streak++;P.st++;save();showStars();boom(pt)}else{Q.streak=0;Q.wrong.push(Q.q);if(Q.adv&&!Q.q.re){const c=Object.assign({},Q.q,{re:1});if(c.opts)c.opts=shuf(c.opts);Q.list.push(c)}}
   const q=Q.q,id=q.target||q.hl||q.show;
   if(id){const p=PATH(id);if(p){p.classList.remove('hl');p.classList.add('ok')}reveal(id,!!q.cap)}
   bar.className='bar '+(ok?'ok':'bad');
   $('#bq').innerHTML=(ok?pick(PRAISE)+(Q.streak>=3?` ${Q.streak} richtig hintereinander!`:''):'Leider falsch. ')+' '+esc(msg);
-  const nx=$('#bnx');nx.hidden=false;nx.textContent=Q.i+1<Q.list.length?'Weiter':'Ergebnis';
+  const nx=$('#bnx');nx.hidden=false;nx.textContent=Q.i+1<Q.list.length||Q.adv?'Weiter':'Ergebnis';
   if(ok)Q.tm=setTimeout(()=>{if(Q.done&&Q.q===q)next()},1500);
 }
 function choose(b){
@@ -557,6 +576,7 @@ $('#bnx').onclick=()=>next();
 function next(){
   clearTimeout(Q.tm);if(!Q.q)return;Q.i++;
   if(Q.i<Q.list.length)return ask();
+  if(Q.adv){Q.q=null;bar.hidden=true;return advWin()}
   Q.q=null;bar.hidden=true;clearMap();
   const n=Q.list.length,pct=Q.ok/n,sc=`${Q.ok}/${n}`;
   if(!Q.retry){const pb=P.best[Q.key];if(!pb||pct>pb.split('/')[0]/pb.split('/')[1])P.best[Q.key]=sc;if(pct>=.8)P.stamp[S.sec]=true;save()}
@@ -579,11 +599,106 @@ function boom(p){
     s.style.cssText=`left:${p.x}px;top:${p.y}px;background:${pick(cols)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-40}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
 }
 
+/* ---------- Abenteuer ---------- */
+const FOX='<svg class="fox" viewBox="0 0 100 100" aria-hidden="true"><polygon points="14,44 20,6 46,26" fill="#ff7a1a"/><polygon points="86,44 80,6 54,26" fill="#ff7a1a"/><polygon points="22,34 24,16 38,27" fill="#ffd0a6"/><polygon points="78,34 76,16 62,27" fill="#ffd0a6"/><ellipse cx="50" cy="58" rx="36" ry="31" fill="#ff9a3c"/><path d="M15 62Q28 92 50 90Q72 92 85 62Q70 74 50 72Q30 74 15 62Z" fill="#fff"/><circle cx="37" cy="54" r="4.5" fill="#13212b"/><circle cx="63" cy="54" r="4.5" fill="#13212b"/><circle cx="38.5" cy="52.5" r="1.5" fill="#fff"/><circle cx="64.5" cy="52.5" r="1.5" fill="#fff"/><ellipse cx="50" cy="70" rx="6" ry="4.5" fill="#13212b"/></svg>';
+const contCard=c=>`<div class="info"><div class="t"><span class="dot" style="--k:${c.k}"></span><h2>${c.n}</h2></div><div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,c.k)}<div><small>${l}</small><b>${esc(c[f].x)}</b><span>${esc(c[f].i)}</span></div></div>`).join('')}</div></div>`;
+const oceCard=o=>`<div class="info"><div class="t"><span class="dot" style="--k:${o.k}"></span><h2>${o.n}</h2></div><p>Auch genannt: <b>${o.alt}</b></p><p><b>Lage:</b> ${esc(o.lage)}</p><p>${esc(o.f)}</p></div>`;
+const regCard=(r,l)=>`<div class="info"><h2>${r=='Mitte'?'Mitte':r}</h2><dl class="facts">${l.map(e=>`<dt>${flag(e.id)}${esc(e.n)}</dt><dd>${esc(e.c)}</dd>`).join('')}</dl></div>`;
+const nbCard=x=>`<div class="info"><div class="t">${flag(x.id)}<h2>${x.n}</h2></div><dl class="facts"><dt>Hauptstadt</dt><dd>${x.c}</dd><dt>Lage</dt><dd>im ${x.d} von Deutschland</dd></dl></div>`;
+const fq=c=>shuf(FIELDS.map(f=>f[0]).filter(f=>f!='land'||!c[f].noq)).slice(0,2);
+const byId=(a,ids)=>ids.map(i=>a.find(x=>x.id==i));
+const REGS=[['Mitte','Hier liegt unser Zuhause: Deutschland, mitten in Europa. Rundherum liegen viele Nachbarn.'],['Norden','Im Norden ist es kühl. Es gibt Fjorde, Seen, Wälder und auf Island sogar Vulkane.'],['Westen','Im Westen liegen Länder am Atlantik und an der Nordsee. Großbritannien und Irland sind Inseln.'],['Süden','Im Süden ist es warm und sonnig. Die meisten Länder liegen am Mittelmeer. Italien sieht auf der Karte aus wie ein Stiefel.'],['Osten','Im Osten wird Europa riesig: Russland ist das größte Land der Erde. Ein Teil davon liegt schon in Asien.']];
+const SEEN=[];
+const CHS=[
+ {id:'k',t:'Kapitel 1',n:'Der Sturm und die 7 Kontinente',s:'Finde die Kontinente und lerne Tiere, Bauwerke und Berge kennen.',scenes:[
+  {map:'welt',say:'Oh nein! Ein riesiger Sturm hat die Weltkarte in Stücke gerissen! Ich bin <b>Flo</b>, dein Kompass-Fuchs. Mit unserem Luftschiff <b>Wolke 7</b> sammeln wir alle Kartenstücke wieder ein. Zuerst besuchen wir die <b>7 Kontinente</b>. Bist du dabei?',btn:'Los geht’s!'},
+  ...byId(CONT,['eu','af','as','au','na','sa','an']).map(c=>({map:'welt',sel:['w-'+c.id],say:`Wir landen <b>${c.in}</b>! ${esc(c.lage)} Schau dir genau an, was es hier gibt. Gleich suchen wir den Kontinent und ich stelle dir Fragen.`,card:()=>contCard(c),qs:()=>[qTapCont(c),...fq(c).map(f=>qWhat(c,f))]})),
+  {map:'welt',say:'Geschafft! Alle <b>7 Kontinente</b> sind wieder auf der Karte. Das erste große Kartenstück hängt jetzt an der Wand der Wolke 7. Als Nächstes geht es aufs Wasser – zu den Ozeanen!',btn:'Kapitel abschließen'}]},
+ {id:'o',t:'Kapitel 2',n:'Auf hoher See',s:'Die 5 Ozeane und die Rekorde der Erde.',stamp:'welt',scenes:[
+  {map:'welt',say:'Die Wolke 7 landet auf dem Wasser und wird zum Schiff! Es gibt <b>5 Ozeane</b>. Die drei großen heißen <b>Pazifik, Atlantik</b> und <b>Indischer Ozean</b>. Dazu kommen das <b>Nordpolarmeer</b> und das <b>Südpolarmeer</b>.',btn:'Leinen los!'},
+  ...byId(OCE,['at','pa','in','ar','so']).map(o=>({map:'welt',sel:['o-'+o.id],say:`Wir segeln auf <b>${o.a}</b> hinaus! Merke dir, wo er liegt.`,card:()=>oceCard(o),qs:()=>{SEEN.push(o);return [qTapOce(o),qMarkO(pick(SEEN))]}})),
+  {map:'welt',say:'Flo blättert im Logbuch: Das sind die <b>Rekorde</b> der Erde. Lies sie gut durch!',card:()=>`<div class="info"><ul class="rek">${SUP.map(([q,t])=>`<li>${q.replace(/<\/?em>/g,'')} <b>${esc(NAME[t])}</b></li>`).join('')}</ul></div>`,qs:()=>shuf(SUP).slice(0,4).map(qSup)},
+  {map:'welt',say:'Hurra! Alle Ozeane und Kontinente sind wieder an ihrem Platz. Das nächste Kartenstück ist unser. Jetzt fliegen wir nach <b>Europa</b>!',btn:'Kapitel abschließen'}]},
+ {id:'e',t:'Kapitel 3',n:'Quer durch Europa',s:'Die Länder Europas und ungefähr, wo sie liegen.',stamp:'europa',scenes:[
+  {map:'europa',say:'Wolke 7 hebt ab Richtung Europa! Hier leben wir. Wir besuchen die Länder nach Himmelsrichtung: <b>Mitte, Norden, Westen, Süden</b> und <b>Osten</b>. Du musst nur ungefähr wissen, wo sie liegen.',btn:'Abflug!'},
+  ...REGS.map(([r,txt])=>{const l=EL.filter(e=>e.r==r);return {map:'europa',sel:l.map(e=>'e-'+e.id),say:`${esc(txt)} Das sind die Länder dort. Sie sind jetzt auf der Karte markiert.`,card:()=>regCard(r,l),qs:()=>[...shuf(l).slice(0,3).map(qTapE),qMarkE(pick(l))]}}),
+  {map:'europa',say:'Prima! Du kennst jetzt Europa von Nord bis Süd und von West bis Ost. Wieder ein Kartenstück gerettet! Jetzt wird es ganz genau: Deutschlands Nachbarn.',btn:'Kapitel abschließen'}]},
+ {id:'d',t:'Kapitel 4',n:'Die große Deutschland-Runde',s:'Alle 9 Nachbarländer mit Lage und Hauptstadt.',stamp:'de',scenes:[
+  {map:'de',sel:['n-de'],cap:1,say:'Jetzt sind wir über Deutschland! Unser Land hat <b>9 Nachbarländer</b>. Wir fliegen einmal im Uhrzeigersinn herum und beginnen im Norden. Die Hauptstadt von Deutschland ist <b>Berlin</b>.',btn:'Los geht’s!'},
+  ...NB.map((x,i)=>({map:'de',sel:['n-'+x.id],cap:1,say:`Wir fliegen Richtung <b>${x.d}</b> und landen <b>${inn(x.n)}</b>. ${esc(x.f)}`,card:()=>nbCard(x),qs:()=>[qNMap(x),qNCap(x),i%2?qNDir(x):qNCity(x)]})),
+  {map:'de',sel:['n-de'],cap:1,say:'Zum Schluss landen wir zu Hause: in <b>Berlin</b>, der Hauptstadt von Deutschland. Hast du dir die Nachbarn gemerkt?',qs:()=>[qBerlin(),...shuf(NB).slice(0,3).map(qNCap)]},
+  {map:'de',say:'Wahnsinn! Du kennst alle 9 Nachbarn und ihre Hauptstädte. Vier Kartenstücke hängen schon an der Wand. Aber der Sturm kommt zurück …',btn:'Kapitel abschließen'}]},
+ {id:'f',t:'Finale',n:'Die letzte Prüfung',s:'Alles zusammen – dann ist die Weltkarte für immer ganz.',stamp:'pruefung',scenes:[
+  {map:'welt',say:'Der Sturm ist zurück! Nur wer wirklich alles weiß, kann die Weltkarte für immer zusammenhalten. Jetzt zeigst du, was in dir steckt: Kontinente, Ozeane, Europa und Deutschlands Nachbarn. Ich glaube an dich!',btn:'Ich bin bereit!'},
+  {map:'welt',say:'<b>Teil 1:</b> Die Welt. Diesmal gibt es keine Hilfe – Flo schaut nur zu.',qs:()=>[...shuf(CONT).slice(0,2).map(qTapCont),...shuf(OCE).slice(0,2).map(qTapOce),...stb(3),qSup(pick(SUP))]},
+  {map:'europa',say:'<b>Teil 2:</b> Europa und Deutschlands Nachbarn. Fast geschafft!',qs:()=>[...shuf(EL.slice(10)).slice(0,2).map(qTapE),qMarkE(pick(EL.slice(10))),...shuf(NB).slice(0,2).map(qNMap),...shuf(NB).slice(0,3).map(qNCap),qNDir(pick(NB)),qBerlin()]},
+  {map:'welt',say:'Der Sturm zieht ab! Die Weltkarte ist wieder ganz. Flo springt vor Freude im Kreis. Du hast alles geschafft!',card:()=>`<div class="cert"><b>Meisterbrief</b><span>Weltreise-Kapitän</span><p>hat alle Kontinente, Ozeane, Länder Europas und die 9 Nachbarn Deutschlands gefunden.</p></div>`,btn:'Reise beenden'}]}
+];
+CHS.forEach(c=>c.scenes.forEach((s,i)=>s.id=c.id+'-'+i));
+const WIN=['Spitze! Das Kartenstück gehört uns.','Klasse! Flo wedelt vor Freude mit dem Schwanz.','Super gemacht! Weiter geht’s mit der Wolke 7.','Das war stark! Du kennst dich richtig gut aus.'];
+const done=c=>c.scenes.filter(s=>P.adv.s[s.id]).length;
+const lnk=()=>`<button class="lnk" id="hm">Reisekarte</button>`;
+let A=null;
+function cheer(n){for(let i=0;i<n;i++)setTimeout(()=>boom({x:innerWidth*(.2+.6*Math.random()),y:innerHeight*.3}),i*170)}
+function advHome(msg){
+  S.sec='abenteuer';S.mode='learn';clearTimeout(Q.tm);Q.q=null;Q.adv=false;A=null;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec=='abenteuer'));
+  document.body.classList.remove('quiz');bar.hidden=true;
+  try{if(location.hash!='#abenteuer')history.replaceState(null,'','#abenteuer')}catch(e){}
+  const nx=CHS.findIndex(c=>done(c)<c.scenes.length),all=nx<0,fresh=CHS.every(c=>!done(c));
+  const text=msg||(fresh?'Hallo! Ich bin <b>Flo</b>, dein Kompass-Fuchs. Ein Sturm hat die Weltkarte zerrissen. Mit dir als Kapitän der <b>Wolke 7</b> fliegen wir los und suchen alle Kartenstücke. Unterwegs lernst du ganz nebenbei die Welt kennen. Wähle ein Kapitel!':all?'Du hast <b>alle Kapitel</b> geschafft! Du darfst jedes Kapitel noch einmal fliegen, zum Beispiel zum Üben vor dem Test.':`Willkommen zurück, Kapitän! Weiter geht’s mit <b>${CHS[nx].t}: ${esc(CHS[nx].n)}</b>.`);
+  side.innerHTML=`<div class="say">${FOX}<div class="bub">${text}</div></div>
+   <div class="types">${CHS.map((c,i)=>{const d=done(c),n=c.scenes.length;return `<button class="ty${i==nx?' now':''}${d==n?' fin':''}" data-i="${i}"><b>${c.t}: ${esc(c.n)}</b><span>${esc(c.s)}</span><i>${d==n?'Geschafft ✓':d?`${d} von ${n} Stationen`:i==nx?'Hier geht’s los':'Noch offen'}</i></button>`}).join('')}</div>
+   <p class="tip">Du kannst jedes Kapitel jederzeit verlassen und später weiterfliegen. Dein Stand wird auf diesem Gerät gespeichert.</p>`;
+  side.querySelectorAll('.ty').forEach(b=>b.onclick=()=>advStart(+b.dataset.i));
+  showMap('welt').then(()=>{clearMap();setLabels()});
+}
+function advStart(i){
+  const c=CHS[i];if(done(c)==c.scenes.length){c.scenes.forEach(s=>delete P.adv.s[s.id]);save()}
+  A={c:i,i:Math.max(0,c.scenes.findIndex(s=>!P.adv.s[s.id]))};advScene();
+}
+function advScene(){
+  const ch=CHS[A.c],sc=ch.scenes[A.i],n=ch.scenes.length;
+  S.mode='learn';document.body.classList.remove('quiz');bar.hidden=true;clearTimeout(Q.tm);Q.q=null;Q.adv=false;
+  showMap(sc.map).then(()=>{
+    clearMap();setLabels();
+    (sc.sel||[]).forEach(id=>{mark(id,'sel');reveal(id,!!sc.cap)});
+    side.innerHTML=`<div class="meta"><span>${ch.t} · Station ${A.i+1} von ${n}</span>${lnk()}</div><div class="prog"><div style="width:${A.i/n*100}%"></div></div>
+     <div class="say">${FOX}<div class="bub">${sc.say}</div></div>${sc.card?sc.card():''}
+     <div class="row"><button class="go" id="gn">${sc.qs?'Ich bin bereit!':sc.btn||'Weiter'}</button></div>`;
+    $('#hm').onclick=()=>advHome();
+    $('#gn').onclick=sc.qs?advQuiz:advFinish;
+    if(innerWidth<900)$('#mapw').scrollIntoView({block:'start',behavior:'smooth'});
+  });
+}
+function advQuiz(){
+  const sc=CHS[A.c].scenes[A.i];
+  S.mode='quiz';document.body.classList.add('quiz');
+  Object.assign(Q,{key:'adv',list:sc.qs(),i:0,ok:0,streak:0,wrong:[],retry:true,adv:true});ask();
+}
+function advWin(){
+  const ch=CHS[A.c],sc=ch.scenes[A.i];
+  S.mode='learn';document.body.classList.remove('quiz');Q.adv=false;
+  P.adv.s[sc.id]=1;save();cheer(3);
+  const qsc=ch.scenes.filter(s=>s.qs);
+  side.innerHTML=`<div class="say">${FOX}<div class="bub"><b>${pick(WIN)}</b><br>Du hast ein neues Kartenstück gefunden.</div></div>
+   <div class="pcs" aria-label="Kartenstücke in diesem Kapitel">${qsc.map(s=>`<span class="pc${P.adv.s[s.id]?' on':''}"></span>`).join('')}</div>
+   <div class="row"><button class="go" id="gn">Weiter</button><button class="go alt" id="hm">Reisekarte</button></div>`;
+  $('#gn').onclick=()=>{A.i++;advScene()};$('#hm').onclick=()=>advHome();
+}
+function advFinish(){
+  const ch=CHS[A.c],sc=ch.scenes[A.i];
+  P.adv.s[sc.id]=1;save();
+  if(A.i<ch.scenes.length-1){A.i++;return advScene()}
+  if(ch.stamp)P.stamp[ch.stamp]=true;save();cheer(6);
+  advHome(`<b>${ch.t} geschafft!</b> ${A.c<CHS.length-1?'Wieder ein Stück der Weltkarte ist gerettet.':'Die ganze Weltkarte ist gerettet. Du bist ein echter Weltreise-Kapitän!'}`);
+}
+
 /* ---------- Fortschritt löschen ---------- */
 $('#del').onclick=e=>{const b=e.currentTarget;
   if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Wirklich löschen? Nochmal tippen';return}
-  P={st:0,best:{},stamp:{}};try{localStorage.removeItem('weltreise-v1')}catch(x){}
-  showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.mode=='quiz'&&!Q.q)menu()};
+  P={st:0,best:{},stamp:{},adv:{s:{}}};try{localStorage.removeItem('weltreise-v1')}catch(x){}
+  showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.sec=='abenteuer')advHome();else if(S.mode=='quiz'&&!Q.q)menu()};
 
 /* ---------- Offline / Installieren ---------- */
 let instEvt=null;
@@ -596,7 +711,7 @@ if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname
 
 /* ---------- Start ---------- */
 const h0=(location.hash||'').slice(1);
-go(SECN[h0]?h0:'welt');
+go(SECN[h0]||h0=='abenteuer'?h0:'abenteuer');
 }
 </script>
 </body>

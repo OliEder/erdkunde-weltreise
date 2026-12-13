@@ -9,6 +9,10 @@ Lern-App für die 4. Klasse (HSU): Kontinente und Ozeane, Länder Europas sowie 
 - **Deutschland:** die 9 Nachbarländer mit genauer Lage und Hauptstädten, Quiz.
 - **Prüfung:** 20 gemischte Fragen aus allen Bereichen.
 
+## Abenteuer-Modus
+
+Der Reiter **Abenteuer** erzählt eine Geschichte: Ein Sturm hat die Weltkarte zerrissen, und Flo, der Kompass-Fuchs, fliegt mit dem Kind im Luftschiff „Wolke 7“ los, um die Kartenstücke zu finden. Fünf Kapitel (Kontinente, Ozeane, Europa, Deutschlands Nachbarn, Finale) mit je einer Station pro Kontinent, Ozean, Region oder Nachbarland. Jede Station zeigt zuerst den Lernstoff und stellt dann Fragen. Falsch beantwortete Fragen kommen am Ende der Station noch einmal. Der Stand wird in `localStorage` gespeichert.
+
 ## Installieren und offline nutzen
 
 Die App ist eine Progressive Web App. Ein Service Worker (`sw.js`) speichert alle Dateien, danach läuft sie ohne Internet.
