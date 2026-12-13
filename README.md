@@ -9,6 +9,16 @@ Lern-App für die 4. Klasse (HSU): Kontinente und Ozeane, Länder Europas sowie 
 - **Deutschland:** die 9 Nachbarländer mit genauer Lage und Hauptstädten, Quiz.
 - **Prüfung:** 20 gemischte Fragen aus allen Bereichen.
 
+## Installieren und offline nutzen
+
+Die App ist eine Progressive Web App. Ein Service Worker (`sw.js`) speichert alle Dateien, danach läuft sie ohne Internet.
+
+- **iPad/iPhone (Safari):** Teilen → „Zum Home-Bildschirm“.
+- **Android (Chrome):** Menü → „App installieren“.
+- **Computer (Chrome/Edge):** Installieren-Symbol in der Adresszeile.
+
+Nach Änderungen an der App in `sw.js` die `VERSION` erhöhen, damit installierte Apps die neuen Dateien laden.
+
 ## Datenschutz
 
 - Keine Anmeldung, kein Tracking, keine Cookies, keine Werbung.

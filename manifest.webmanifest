@@ -1,0 +1,16 @@
+{
+  "name": "Erdkunde-Weltreise",
+  "short_name": "Weltreise",
+  "description": "Lern-App für die 4. Klasse: Kontinente, Ozeane, Europa und Deutschlands Nachbarn",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0e4f75",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

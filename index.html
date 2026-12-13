@@ -6,6 +6,13 @@
 <title>Erdkunde-Weltreise</title>
 <meta name="claude:search" content="Bunte Lern-App für die 4. Klasse (HSU) mit Weltkarte, Europakarte und Karte der Nachbarländer Deutschlands. Kinder entdecken Kontinente und Ozeane mit Steckbriefen (Tier, Bauwerk, Land, Fluss, Berg, Landschaft, Besonderheit), finden Länder Europas und lernen die Nachbarländer mit Hauptstädten. Quizze mit Antippen auf der Karte, Sternen, Serien und Reisepass-Stempeln, dazu ein Prüfungs-Quiz – ähnlich einem Erdkunde-Lernspiel oder Geografie-Quiz.">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e4f75">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Weltreise">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
 @font-face{font-family:Fredoka;font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka.woff2) format('woff2-variations')}
@@ -163,7 +170,10 @@ details ul{margin:4px 0 10px;padding-left:1.2em}
 
 <style>
 footer{max-width:1240px;margin:8px auto 24px;padding:0 16px;color:var(--soft);font-size:15px}
-footer details{background:var(--card);border-radius:16px;padding:4px 16px}
+footer details{background:var(--card);border-radius:16px;padding:4px 16px;margin-bottom:10px}
+footer ol{margin:0 0 10px;padding-left:1.3em;max-width:70ch}
+#inst{border:0;background:var(--acc);color:#fff;border-radius:12px;min-height:44px;padding:0 18px;font-weight:800;margin-bottom:12px}
+#inst[hidden]{display:none}
 footer summary{color:var(--ink)}
 footer p{margin:0 0 10px;max-width:70ch}
 footer a{color:inherit}
@@ -171,6 +181,16 @@ footer a{color:inherit}
 #del.warn{border-color:var(--bad);color:var(--bad)}
 </style>
 <footer>
+  <details id="ap"><summary>App installieren und offline nutzen</summary>
+    <p>Einmal installiert, funktioniert die Weltreise auch ohne Internet – zum Beispiel im Auto oder im Urlaub.</p>
+    <button id="inst" hidden>Jetzt installieren</button>
+    <p><strong>iPad oder iPhone (Safari):</strong></p>
+    <ol><li>Auf das Teilen-Symbol tippen (Quadrat mit Pfeil nach oben).</li><li>„Zum Home-Bildschirm“ wählen und „Hinzufügen“ tippen.</li></ol>
+    <p><strong>Android (Chrome):</strong></p>
+    <ol><li>Oben rechts auf das Menü (drei Punkte) tippen.</li><li>„App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.</li></ol>
+    <p><strong>Computer (Chrome oder Edge):</strong> In der Adresszeile auf das Installieren-Symbol klicken.</p>
+    <p id="offl"></p>
+  </details>
   <details id="ds"><summary>Datenschutz</summary>
     <p><strong>Diese App sammelt keine Daten.</strong> Es gibt keine Anmeldung, kein Tracking, keine Cookies und keine Werbung. Schriften und Karten liegen mit auf dieser Seite, es werden keine fremden Dienste geladen.</p>
     <p>Deine Sterne, Bestergebnisse und Reisepass-Stempel werden nur auf diesem Gerät im Browser gespeichert (localStorage). Sie werden nirgendwohin übertragen. Du kannst sie hier jederzeit löschen:</p>
@@ -564,6 +584,15 @@ $('#del').onclick=e=>{const b=e.currentTarget;
   if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Wirklich löschen? Nochmal tippen';return}
   P={st:0,best:{},stamp:{}};try{localStorage.removeItem('weltreise-v1')}catch(x){}
   showStars();b.classList.remove('warn');b.textContent='Gelöscht';if(S.mode=='quiz'&&!Q.q)menu()};
+
+/* ---------- Offline / Installieren ---------- */
+let instEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('#inst').hidden=false});
+$('#inst').onclick=()=>{if(!instEvt)return;instEvt.prompt();instEvt.userChoice.finally(()=>{instEvt=null;$('#inst').hidden=true})};
+window.addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+if('serviceWorker' in navigator&&(location.protocol=='https:'||location.hostname=='localhost')){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('#offl').textContent='Diese Seite ist für die Offline-Nutzung bereit.'}).catch(()=>{});
+}
 
 /* ---------- Start ---------- */
 const h0=(location.hash||'').slice(1);
