@@ -57,3 +57,7 @@ npm i world-atlas@2 topojson-client d3-geo world-countries polygon-clipping
 node tools/gen.mjs   # schreibt map.json -> als nachbarn.json speichern
 node tools/gen2.mjs  # schreibt site/world.json und site/europe.json
 ```
+
+## Quellen und Faktencheck (Nerd-Wissen)
+
+Alle 47 Nerd-Fakten wurden nachgeprüft, vor allem im Kinderlexikon [Klexikon](https://klexikon.zum.de). Zu jeder Frage stehen die Quellen zum Weiterlesen im Ergebnis und im Nerd-Buch, zusammen im Fußbereich unter „Quellen für Nerd-Wissen“. Wo das Klexikon etwas nicht hergibt, steht eine andere Quelle (Planet Wissen, familie.de, Goethe-Institut, offizielle Eiffelturm-Seite, deutschland.de). Die Links öffnen externe Seiten; die App selbst lädt dafür nichts nach.
