@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erdkunde-Weltreise</title>
+<meta name="claude:search" content="Bunte Lern-App für die 4. Klasse (HSU) mit Weltkarte, Europakarte und Karte der Nachbarländer Deutschlands. Kinder entdecken Kontinente und Ozeane mit Steckbriefen (Tier, Bauwerk, Land, Fluss, Berg, Landschaft, Besonderheit), finden Länder Europas und lernen die Nachbarländer mit Hauptstädten. Quizze mit Antippen auf der Karte, Sternen, Serien und Reisepass-Stempeln, dazu ein Prüfungs-Quiz – ähnlich einem Erdkunde-Lernspiel oder Geografie-Quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1720);--ink:light-dark(#10212b,#e8f1f6);--soft:light-dark(#566872,#a3b6c2);--line:light-dark(#dde6ec,#24394a);--card:light-dark(#f2f8fb,#112433);--top:light-dark(#0e4f75,#0c3350);--acc:#ff7a1a;--ok:#1fa75c;--bad:#e5484d;--sea:light-dark(#a9d8ea,#143a50);--seaq:light-dark(#b9e0ef,#173f55);--land:light-dark(#e4e0d6,#2c3b45);--neu:light-dark(#f4efe3,#4b5d69);--de:light-dark(#33415c,#5a6f96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff}
+.hd{max-width:1240px;margin:auto;padding:14px 16px 0;display:grid;gap:12px}
+.ht{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ht h1{font-size:clamp(26px,6vw,40px);font-weight:700}
+.ht p{margin:2px 0 0;opacity:.85;font-size:14px}
+.stars{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-family:Fredoka,sans-serif;font-size:22px;font-weight:600;flex:none}
+.stars svg{width:24px;height:24px;fill:#ffd23f}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:800;padding:0 18px;min-height:46px;border-radius:14px 14px 0 0}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="hd">
+  <div class="ht"><div><h1>Erdkunde-Weltreise</h1><p>Kontinente, Ozeane, Europa und Deutschlands Nachbarn</p></div>
+  <div class="stars" title="Gesammelte Sterne"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg><span id="st">0</span></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-sec="welt" aria-selected="true">Welt</button>
+    <button role="tab" data-sec="europa" aria-selected="false">Europa</button>
+    <button role="tab" data-sec="de" aria-selected="false">Deutschland</button>
+    <button role="tab" data-sec="pruefung" aria-selected="false">Prüfung</button>
+  </nav>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.mapw{position:sticky;top:12px}}
+.mapw{background:var(--sea);border-radius:20px;overflow:hidden;position:relative}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--bg);border:3px solid var(--acc);border-radius:20px 20px 0 0;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(19px,4.4vw,24px);line-height:1.2}
+.bar[hidden]{display:none}
+.bar:not([hidden])+.mapw{border-radius:0 0 20px 20px}
+.bar p{margin:0;flex:1 1 220px}
+.bar em{font-style:normal;color:var(--acc)}
+.bar.ok{border-color:var(--ok);background:var(--ok);color:#fff}.bar.bad{border-color:var(--bad);background:var(--bad);color:#fff}
+.bar.ok em,.bar.bad em{color:#fff;text-decoration:underline}
+.bar button{border:0;background:#fff;color:var(--ink);border-radius:12px;min-height:44px;padding:0 18px;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+#map{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#map.zoomed{touch-action:none;cursor:grab}
+#map .sea{fill:var(--sea)}
+#map .ctx{fill:var(--land);stroke:light-dark(#fff,#1a2a33);stroke-width:.8}
+#map .ld{fill:var(--k);stroke:var(--k);stroke-width:.6;stroke-linejoin:round;cursor:pointer;transition:fill .2s}
+#map.bd .ld{stroke:light-dark(#fff,#0b1720);stroke-width:1.2}
+#map .ld.dee{fill:var(--de)}
+#map .oc{fill:var(--k);cursor:pointer;transition:fill .2s}
+body.quiz #map .ld{fill:var(--neu)}
+body.quiz #map:not(.bd) .ld{stroke:light-dark(#fff,#0b1720);stroke-width:.5}
+body.quiz #map .ld.dee{fill:var(--de)}
+body.quiz #map .oc{fill:var(--seaq)}
+#map .hl{fill:var(--acc)!important}
+#map .ok{fill:var(--ok)!important}
+#map .bad{fill:var(--bad)!important}
+#map .sel{stroke:var(--acc)!important;stroke-width:3!important}
+#map:not(.bd) .ld.sel{stroke-width:1.4!important}
+#map .oc.sel{fill:light-dark(#7cc0e6,#1f5577)!important}
+#map .hit{fill:transparent;cursor:pointer}
+#map text{font-family:Nunito,sans-serif;font-weight:800;fill:#13212b;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-linejoin:round;pointer-events:none;display:none;text-anchor:middle}
+#map .lo{font-style:italic;fill:#174f73;font-weight:800}
+#map .ldark{fill:#fff;stroke:rgba(20,30,50,.6)}
+#map .cn{font-weight:600;text-anchor:start}
+#map .cd{fill:#13212b;stroke:#fff;stroke-width:2;display:none;pointer-events:none}
+#map.shN .ln,#map.shN .lo,#map .rev,#map.shC .cn,#map.shC .cd{display:block}
+#map .comp text{display:block;fill:var(--ink);stroke:none}
+.zm{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
+.zm button{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-size:24px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.load{padding:120px 16px;text-align:center;font-weight:800;color:#0e4f75}
+.cf{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:50;animation:cf .9s ease-out forwards}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+</style>
+<main>
+<div>
+  <div class="bar" id="bar" hidden aria-live="polite"><p id="bq"></p><button id="bnx" hidden>Weiter</button></div>
+  <div class="mapw" id="mapw">
+    <svg id="map" class="shN" role="img" aria-label="Karte"></svg>
+    <div class="load" id="ld">Karte lädt …</div>
+    <div class="zm"><button id="zi" aria-label="Hineinzoomen">+</button><button id="zo" aria-label="Herauszoomen">−</button></div>
+  </div>
+</div>
+
+<style>
+.pan{display:grid;gap:16px;align-content:start}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:11px;min-height:46px;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--top);color:#fff}
+.tg{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:0 16px;min-height:44px;font-weight:800}
+.tg[aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+.info{background:var(--card);border-radius:20px;padding:18px;display:grid;gap:12px}
+.info .t{display:flex;gap:12px;align-items:center}
+.info .t svg.flag{width:60px;height:40px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--k);flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+.info h2{font-size:clamp(28px,6vw,38px)}
+.info p{margin:0}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px}
+.f{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;background:var(--bg);border-radius:14px;padding:10px;align-items:start}
+.f svg{width:30px;height:30px;padding:5px;border-radius:9px;background:var(--k,#ffe2c9);stroke:#13212b;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f small{display:block;color:var(--soft);font-weight:800;font-size:13px}
+.f b{display:block;font-size:17px;line-height:1.25}
+.f span{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+details{background:var(--bg);border-radius:14px;padding:4px 12px}
+summary{cursor:pointer;font-weight:800;min-height:40px;display:flex;align-items:center}
+details ul{margin:4px 0 10px;padding-left:1.2em}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:4px 0 10px}
+.facts dt{color:var(--soft)}.facts dd{margin:0;font-weight:800}
+.grp{display:grid;gap:10px}
+.gr{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;align-items:center}
+.gr b{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px}
+.chip{border:0;background:var(--k);color:#13212b;border-radius:12px;padding:0 14px;min-height:44px;font-weight:800}
+.chip.on{box-shadow:0 0 0 3px var(--acc)}
+.tip{font-size:15px;color:var(--soft);margin:0}
+.tip strong{color:var(--ink)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+.ty{border:2px solid var(--line);background:var(--bg);border-radius:18px;padding:14px;text-align:start;display:grid;gap:3px;min-height:44px}
+.ty:hover{border-color:var(--acc)}
+.ty b{font-family:Fredoka,sans-serif;font-weight:600;font-size:20px}
+.ty span{color:var(--soft);font-size:14px}
+.ty i{font-style:normal;font-size:13px;color:var(--ok);font-weight:800}
+.ty.big{background:var(--acc);border-color:var(--acc);color:#fff}.ty.big span{color:#fff}
+.prog{height:12px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog div{height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--soft);font-size:15px}
+.meta .sr{color:var(--acc)}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch button{border:2px solid var(--line);background:var(--card);border-radius:16px;min-height:60px;font-weight:800;font-size:18px;padding:6px 8px;line-height:1.2}
+.ch button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.hint{background:var(--card);border-radius:14px;padding:14px;font-weight:800;text-align:center;color:var(--soft)}
+.go{border:0;background:var(--acc);color:#fff;border-radius:14px;min-height:52px;font-weight:800;font-size:18px;padding:0 22px}
+.go.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.res{display:grid;gap:12px;justify-items:start}
+.big{font-family:Fredoka,sans-serif;font-weight:700;font-size:58px;line-height:1;color:var(--acc)}
+.rate svg{width:46px;height:46px}
+.mis{margin:0;padding-left:1.2em}
+.pass{background:var(--top);color:#fff;border-radius:20px;padding:16px;display:grid;gap:12px}
+.pass h3{font-size:22px}
+.stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stp{aspect-ratio:1;border-radius:50%;border:3px dashed rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(12px,3vw,15px);color:rgba(255,255,255,.55);padding:4px}
+.stp.on{border:4px solid #ffd23f;color:#ffd23f;transform:rotate(-8deg);background:rgba(255,210,63,.12)}
+</style>
+<section class="pan" id="side"></section>
+</main>
+
+<script>
+{
+/* ---------- Inhalte (nach dem Arbeitsheft) ---------- */
+const CONT=[
+ {id:'eu',n:'Europa',k:'#e86fa6',in:'in Europa',an:'an Europa',lage:'Auf der Nordhalbkugel, westlich von Asien und nördlich von Afrika. Hier leben wir.',
+  tier:{x:'Wildschwein',a:'das Wildschwein',i:'hat Borsten und eine sehr gute Nase'},
+  bau:{x:'Eiffelturm',a:'den Eiffelturm',i:'steht in Paris (Frankreich)'},
+  land:{x:'Frankreich',a:'Frankreich',i:'Nachbarland von Deutschland'},
+  fluss:{x:'Wolga',a:'die Wolga',i:'längster Fluss Europas; bekannt sind auch Rhein und Donau'},
+  berg:{x:'Alpen',a:'die Alpen',i:'großes Gebirge mit dem Mont Blanc'},
+  landsch:{x:'Wälder und Berge',a:'Wälder und Berge',i:'prägen viele Landschaften Europas',noq:1},
+  bes:{x:'Kaspisches Meer',a:'das Kaspische Meer',i:'der größte See der Erde – dort gibt es Störe, ihre Eier heißen Kaviar'},
+  more:['Viele Touristen besuchen die großen Städte Europas.','Junge Wildschweine heißen Frischlinge.'],
+  num:[['Fläche','ca. 10 Mio. km²'],['Einwohner','ca. 745 Millionen'],['Länder','ca. 47'],['Größtes Land','Russland']]},
+ {id:'as',n:'Asien',k:'#f2785c',in:'in Asien',an:'an Asien',lage:'Östlich von Europa – beide hängen zusammen. Im Süden liegt der Indische Ozean, im Osten der Pazifik.',
+  tier:{x:'Panda',a:'den Panda',i:'auch der Schneeleopard lebt hier'},
+  bau:{x:'Chinesische Mauer',a:'die Chinesische Mauer',i:'über 21.000 km lang, rund 2.000 Jahre wurde daran gebaut'},
+  land:{x:'China',a:'China',i:'auch Japan und Indien liegen in Asien'},
+  fluss:{x:'Jangtsekiang',a:'den Jangtsekiang',i:'der längste Fluss Asiens'},
+  berg:{x:'Mount Everest',a:'den Mount Everest',i:'der höchste Berg der Welt (im Himalaya)'},
+  landsch:{x:'Wüste Gobi',a:'die Wüste Gobi',i:'größte Wüste Asiens – dort ist es nicht heiß, sondern kalt'},
+  bes:{x:'Größter Kontinent mit den meisten Menschen',i:'je weiter nördlich, desto kälter wird es'},
+  more:['Das Klima ist sehr unterschiedlich.','Es gibt hohe Berge, aber auch Wüsten.'],
+  num:[['Fläche','ca. 44,6 Mio. km²'],['Einwohner','ca. 4,8 Milliarden'],['Länder','ca. 47'],['Größtes Land','Russland']]},
+ {id:'af',n:'Afrika',k:'#ffd34e',in:'in Afrika',an:'an Afrika',lage:'Südlich von Europa, umgeben vom Atlantischen und vom Indischen Ozean.',
+  tier:{x:'Giraffe',a:'die Giraffe',i:'auch Löwen, Zebras, Affen und Kamele leben hier'},
+  bau:{x:'Pyramiden von Gizeh',a:'die Pyramiden von Gizeh',i:'in Ägypten, mit der Sphinx'},
+  land:{x:'Ägypten',a:'Ägypten',i:'auch Kenia ist ein bekanntes Land in Afrika'},
+  fluss:{x:'Nil',a:'den Nil',i:'der längste Fluss der Erde'},
+  berg:{x:'Kilimandscharo',a:'den Kilimandscharo',i:'der höchste Berg Afrikas'},
+  landsch:{x:'Savanne',a:'die Savanne',i:'flache, weite Ebenen; dazu Wüsten mit Sanddünen'},
+  bes:{x:'Heißes und trockenes Klima',i:'Sanddünen entstehen, weil der Wind den Sand in Wellen weiterweht'},
+  more:['Afrika ist der zweitgrößte Kontinent.'],
+  num:[['Fläche','ca. 30,2 Mio. km²'],['Einwohner','ca. 1,4 Milliarden'],['Länder','55'],['Größtes Land','Algerien']]},
+ {id:'na',n:'Nordamerika',k:'#ffb547',in:'in Nordamerika',an:'an Nordamerika',lage:'Auf der Nordhalbkugel, zwischen Pazifik und Atlantik – auf der anderen Seite des Atlantiks von Europa aus.',
+  tier:{x:'Weißkopfseeadler',a:'den Weißkopfseeadler',i:'auch der Grizzlybär lebt hier'},
+  bau:{x:'Freiheitsstatue',a:'die Freiheitsstatue',i:'steht in New York (USA)'},
+  land:{x:'Kanada',a:'Kanada',i:'das größte Land; dazu die USA und Mexiko'},
+  fluss:{x:'Mackenzie',a:'den Mackenzie',i:'längster Fluss Nordamerikas; bekannt ist auch der Mississippi'},
+  berg:{x:'Denali',a:'den Denali',i:'der höchste Berg Nordamerikas (6.190 m)'},
+  landsch:{x:'Grand Canyon',a:'den Grand Canyon',i:'eine tiefe Schlucht, 446 km lang'},
+  bes:{x:'Heiße Wüsten und bitterkalter Norden',i:'das Klima ist sehr unterschiedlich; dazu weite Nadelwälder'},
+  more:['Nordamerika ist der drittgrößte Kontinent.'],
+  num:[['Fläche','ca. 24,7 Mio. km²'],['Einwohner','ca. 610 Millionen'],['Länder','23'],['Größtes Land','Kanada']]},
+ {id:'sa',n:'Südamerika',k:'#7ccf6a',in:'in Südamerika',an:'an Südamerika',lage:'Größtenteils auf der Südhalbkugel, südlich von Nordamerika, zwischen Pazifik und Atlantik.',
+  tier:{x:'Anakonda',a:'die Anakonda',i:'eine Schlange, bis zu 9 Meter lang'},
+  bau:{x:'Machu Picchu',a:'Machu Picchu',i:'alte Inka-Stadt in den Bergen von Peru'},
+  land:{x:'Brasilien',a:'Brasilien',i:'das größte Land; dazu Argentinien und Peru'},
+  fluss:{x:'Amazonas',a:'den Amazonas',i:'der längste Fluss Südamerikas'},
+  berg:{x:'Anden',a:'die Anden',i:'großes Gebirge mit dem Aconcagua, dem höchsten Berg'},
+  landsch:{x:'Regenwald',a:'den Regenwald',i:'warm und feucht – leider stark gefährdet'},
+  bes:{x:'Salar de Uyuni',a:'die Salar de Uyuni',i:'eine einzigartige Salzwüste'},
+  more:['In manchen Teilen ist es trocken und kühl.'],
+  num:[['Fläche','ca. 17,8 Mio. km²'],['Einwohner','ca. 445 Millionen'],['Länder','12 (dazu Französisch-Guayana)'],['Größtes Land','Brasilien']]},
+ {id:'au',n:'Australien',k:'#b48cf0',in:'in Australien',an:'an Australien',lage:'Auf der Südhalbkugel, südöstlich von Asien, zwischen Indischem Ozean und Pazifik.',
+  tier:{x:'Känguru',a:'das Känguru',i:'auch der Koala lebt hier – er frisst Eukalyptus'},
+  bau:{x:'Opernhaus von Sydney',a:'das Opernhaus von Sydney',i:'große Städte: Sydney, Melbourne, Canberra'},
+  land:{x:'Neuseeland',a:'Neuseeland',i:'Inselstaat; das größte Land ist Australien selbst'},
+  fluss:{x:'Darling',a:'den Darling',i:'der längste Fluss Australiens'},
+  berg:{x:'Mount Kosciuszko',a:'den Mount Kosciuszko',i:'der höchste Berg Australiens'},
+  landsch:{x:'Trockengebiete',a:'die Trockengebiete',i:'immer heiß und trocken; an der Küste ist es gemäßigt'},
+  bes:{x:'Great Barrier Reef',a:'das Great Barrier Reef',i:'das größte Korallenriff der Erde'},
+  more:['Australien ist der kleinste Kontinent.','Die Ureinwohner sind die Aborigines – sie leben seit rund 50.000 Jahren hier.'],
+  num:[['Fläche','ca. 7,7 Mio. km²'],['Einwohner','ca. 27 Millionen'],['Größtes Land','Australien']]},
+ {id:'an',n:'Antarktis',k:'#eef3f8',in:'in der Antarktis',an:'an der Antarktis',lage:'Ganz im Süden, rund um den Südpol, umgeben vom Südpolarmeer.',
+  tier:{x:'Kaiserpinguin',a:'den Kaiserpinguin',i:'der größte Pinguin – er baut keine Nester; auch Orcas leben hier'},
+  bau:{x:'Forschungsstation',a:'die Forschungsstation am Südpol',i:'dort arbeiten Forscher'},
+  land:{x:'Keins',i:'die Antarktis gehört keinem Land',noq:1},
+  fluss:{x:'Onyx River',a:'den Onyx River',i:'nur rund 30 km lang'},
+  berg:{x:'Mount Vinson',a:'den Mount Vinson',i:'der höchste Berg der Antarktis'},
+  landsch:{x:'Eiswüsten und Gletscher',a:'Eiswüsten und Gletscher',i:'ein Gletscher ist Eis, das sich aus Schnee gebildet hat',noq:1},
+  bes:{x:'Kältester Kontinent',i:'bis −89 °C; die Sonnenstrahlen treffen nur flach auf'},
+  more:['Polarnacht: Monatelang bleibt es den ganzen Tag dunkel.','Der bekannteste Ort ist der Südpol.'],
+  num:[['Fläche','ca. 14 Mio. km²'],['Einwohner','keine'],['Länder','keine']]}
+];
+const OCE=[
+ {id:'pa',n:'Pazifischer Ozean',a:'den Pazifischen Ozean',alt:'Pazifik',k:'#7db7df',lage:'Zwischen Amerika im Osten und Asien und Australien im Westen.',f:'Der größte und tiefste Ozean der Erde.'},
+ {id:'at',n:'Atlantischer Ozean',a:'den Atlantischen Ozean',alt:'Atlantik',k:'#9fd0ee',lage:'Zwischen Amerika im Westen und Europa und Afrika im Osten.',f:'Der zweitgrößte Ozean. Über die Nordsee ist Deutschland mit ihm verbunden.'},
+ {id:'in',n:'Indischer Ozean',a:'den Indischen Ozean',alt:'Indik',k:'#68a9db',lage:'Zwischen Afrika, Asien und Australien.',f:'Der drittgrößte Ozean.'},
+ {id:'ar',n:'Nordpolarmeer',a:'das Nordpolarmeer',alt:'Arktischer Ozean',k:'#c6e6f6',lage:'Ganz im Norden, rund um den Nordpol.',f:'Der kleinste Ozean, oft mit Eis bedeckt.'},
+ {id:'so',n:'Südpolarmeer',a:'das Südpolarmeer',alt:'Südlicher Ozean',k:'#b3daf1',lage:'Ganz im Süden, rund um die Antarktis.',f:'Eiskaltes Wasser, in dem Eisberge treiben.'}
+];
+const FIELDS=[['tier','Tier'],['bau','Bauwerk'],['land','Land'],['fluss','Fluss'],['berg','Berg / Gebirge'],['landsch','Landschaft'],['bes','Besonderheit']];
+const FQ={tier:c=>`Welches Tier lebt <em>${c.in}</em>?`,bau:c=>`Welches Bauwerk steht <em>${c.in}</em>?`,land:c=>`Welches Land liegt <em>${c.in}</em>?`,fluss:c=>`Welcher Fluss fließt <em>${c.in}</em>?`,berg:c=>`Welcher Berg oder welches Gebirge liegt <em>${c.in}</em>?`,landsch:c=>`Welche Landschaft gibt es <em>${c.in}</em>?`,bes:c=>`Was ist besonders <em>${c.an}</em>?`};
+const SUP=[['Welcher Kontinent ist der <em>größte</em>?','w-as'],['Welcher ist der <em>zweitgrößte</em> Kontinent?','w-af'],['Welcher ist der <em>drittgrößte</em> Kontinent?','w-na'],['Welcher Kontinent ist der <em>kleinste</em>?','w-au'],['Welcher Kontinent ist der <em>kälteste</em>?','w-an'],['Wo leben die <em>meisten Menschen</em>?','w-as'],['Wo steht der <em>höchste Berg der Welt</em>?','w-as'],['Wo fließt der <em>längste Fluss der Erde</em>?','w-af'],['Welcher ist der <em>größte Ozean</em>?','o-pa'],['Welcher ist der <em>kleinste Ozean</em>?','o-ar']];
+const REG={Norden:'#c9b6f2',Westen:'#9ed8c6',Mitte:'#f6a6a0',Süden:'#f9cf7a',Osten:'#b9dc8f'};
+const EL=[['de','Deutschland','Berlin','Mitte'],['dk','Dänemark','Kopenhagen','Norden'],['pl','Polen','Warschau','Mitte'],['cz','Tschechien','Prag','Mitte'],['at','Österreich','Wien','Mitte'],['ch','Schweiz','Bern','Mitte'],['fr','Frankreich','Paris','Westen'],['lu','Luxemburg','Luxemburg','Westen'],['be','Belgien','Brüssel','Westen'],['nl','Niederlande','Amsterdam','Westen'],
+ ['es','Spanien','Madrid','Süden'],['pt','Portugal','Lissabon','Süden'],['it','Italien','Rom','Süden'],['gr','Griechenland','Athen','Süden'],['hr','Kroatien','Zagreb','Süden'],['gb','Großbritannien','London','Westen'],['ie','Irland','Dublin','Westen'],['is','Island','Reykjavík','Norden'],['no','Norwegen','Oslo','Norden'],['se','Schweden','Stockholm','Norden'],['fi','Finnland','Helsinki','Norden'],['hu','Ungarn','Budapest','Mitte'],['ua','Ukraine','Kiew','Osten'],['ru','Russland','Moskau','Osten'],['ro','Rumänien','Bukarest','Osten']]
+ .map(([id,n,c,r])=>({id,n,c,r}));
+const NB=[
+ {id:'dk',n:'Dänemark',c:'Kopenhagen',d:'Norden',k:'#f6a6a0',f:'Der einzige Nachbar im Norden – die Grenze in Schleswig-Holstein ist die kürzeste.'},
+ {id:'pl',n:'Polen',c:'Warschau',d:'Osten',k:'#f9cf7a',f:'Die Grenze bilden größtenteils die Flüsse Oder und Neiße.'},
+ {id:'cz',n:'Tschechien',c:'Prag',d:'Osten',k:'#b9dc8f',f:'Tschechien grenzt an Bayern und Sachsen.'},
+ {id:'at',n:'Österreich',c:'Wien',d:'Süden',k:'#f3b1d2',f:'Mit Österreich hat Deutschland die längste Grenze – fast nur an Bayern.'},
+ {id:'ch',n:'Schweiz',c:'Bern',d:'Süden',k:'#c9b6f2',f:'Zwischen Deutschland und der Schweiz liegen Rhein und Bodensee.'},
+ {id:'fr',n:'Frankreich',c:'Paris',d:'Westen',k:'#9ed8c6',f:'Das größte Nachbarland. Ein Stück der Grenze bildet der Rhein.'},
+ {id:'lu',n:'Luxemburg',c:'Luxemburg',d:'Westen',k:'#f9a65a',f:'Das kleinste Nachbarland – Land und Hauptstadt heißen gleich.'},
+ {id:'be',n:'Belgien',c:'Brüssel',d:'Westen',k:'#e9dc8a',f:'In Brüssel arbeiten wichtige Teile der Europäischen Union.'},
+ {id:'nl',n:'Niederlande',c:'Amsterdam',d:'Westen',k:'#f7b98a',f:'Hauptstadt ist Amsterdam, die Regierung sitzt aber in Den Haag.'}
+];
+const DE={id:'de',n:'Deutschland',c:'Berlin',k:'#33415c'};
+const DIRS=['Norden','Osten','Süden','Westen'];
+
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s), side=$('#side'), map=$('#map'), bar=$('#bar');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const ART={Niederlande:['die Niederlande','der Niederlande','in den Niederlanden',1],Schweiz:['die Schweiz','der Schweiz','in der Schweiz'],Ukraine:['die Ukraine','der Ukraine','in der Ukraine'],Antarktis:['die Antarktis','der Antarktis','in der Antarktis']};
+const nom=n=>ART[n]?ART[n][0]:n,von=n=>ART[n]?ART[n][1]:'von '+n,inn=n=>ART[n]?ART[n][2]:'in '+n,vb=(n,a,b)=>ART[n]&&ART[n][3]?b:a,up=t=>t[0].toUpperCase()+t.slice(1);
+const others=(arr,ex,n,key)=>shuf(arr.filter(x=>x!==ex)).slice(0,n).map(x=>key(x));
+const STAR='<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>';
+const IC={tier:'<circle cx="12" cy="15.5" r="3.6"/><circle cx="6.2" cy="10" r="1.8"/><circle cx="9.8" cy="6" r="1.8"/><circle cx="14.2" cy="6" r="1.8"/><circle cx="17.8" cy="10" r="1.8"/>',
+ bau:'<path d="M3 20h18M5 20v-9M9.5 20v-9M14.5 20v-9M19 20v-9M2.5 10L12 4l9.5 6z"/>',land:'<path d="M5 21V3.5M5 4h12l-2.5 4L17 12H5"/>',
+ fluss:'<path d="M2 8.5c3-3 5 3 8 0s5 3 8 0 4 0 4 0M2 15c3-3 5 3 8 0s5 3 8 0 4 0 4 0"/>',berg:'<path d="M2 20l7-12 4 6 3-4 6 10z"/>',
+ landsch:'<circle cx="17" cy="6.5" r="2.8"/><path d="M2 20h20M4 20c1-4 4-7 7-7s6 3 7 7"/>',bes:STAR};
+const icon=(f,k)=>`<svg viewBox="0 0 24 24" aria-hidden="true" style="--k:${k}">${IC[f]}</svg>`;
+const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const hz=(a,b,c)=>r(0,0,30,7,a)+r(0,6.67,30,7,b)+r(0,13.33,30,6.67,c), vt=(a,b,c)=>r(0,0,10.2,20,a)+r(10,0,10.2,20,b)+r(20,0,10,20,c);
+const FL={de:hz('#000','#d00','#ffce00'),at:hz('#c8102e','#fff','#c8102e'),lu:hz('#ef3340','#fff','#00a3e0'),nl:hz('#ae1c28','#fff','#21468b'),fr:vt('#002654','#fff','#ed2939'),be:vt('#000','#fdda24','#ef3340'),
+ pl:r(0,0,30,10.2,'#fff')+r(0,10,30,10,'#dc143c'),cz:r(0,0,30,10.2,'#fff')+r(0,10,30,10,'#d7141a')+'<path d="M0 0L15 10L0 20Z" fill="#11457e"/>',
+ dk:r(0,0,30,20,'#c8102e')+r(9.7,0,3.2,20,'#fff')+r(0,8.6,30,2.9,'#fff'),ch:r(0,0,30,20,'#da291c')+r(13.1,4.5,3.8,11,'#fff')+r(9.5,8.1,11,3.8,'#fff')};
+const flag=id=>FL[id]?`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${FL[id]}</svg>`:'';
+
+/* ---------- Speicher ---------- */
+let P={st:0,best:{},stamp:{}};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem('weltreise-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('weltreise-v1',JSON.stringify(P))}catch(e){}};
+const showStars=()=>$('#st').textContent=P.st;
+showStars();
+
+/* ---------- Namen-Register ---------- */
+const NAME={};
+CONT.forEach(c=>NAME['w-'+c.id]=c.n);OCE.forEach(o=>NAME['o-'+o.id]=o.n);
+EL.forEach(e=>NAME['e-'+e.id]=e.n);[DE,...NB].forEach(x=>NAME['n-'+x.id]=x.n);
+
+/* ---------- Karten ---------- */
+const FILES={welt:'world.json',europa:'europe.json',de:'nachbarn.json'};
+const DATA={};let cur=null,VB=[0,0,1000,520],Z={z:1,cx:0,cy:0};
+const load=k=>DATA[k]?Promise.resolve(DATA[k]):fetch(FILES[k]).then(r=>r.json()).then(d=>DATA[k]=d);
+const tx=(id,cls,x,y,fs,t,extra='')=>`<text data-for="${id}" class="${cls}" x="${x}" y="${y}" font-size="${fs}" stroke-width="${fs/4}" ${extra}>${esc(t)}</text>`;
+function buildWelt(d){
+  let s=`<path class="sea" d="${d.sphere}"/>`;
+  s+=OCE.map(o=>`<path class="oc" id="p-o-${o.id}" data-id="o-${o.id}" style="--k:${o.k}" d="${d.o[o.id]}"/>`).join('');
+  s+=['na','sa','af','as','eu','au','an'].map(k=>{const c=CONT.find(x=>x.id==k);return `<path class="ld" id="p-w-${k}" data-id="w-${k}" style="--k:${c.k}" d="${d.c[k]}"/>`}).join('');
+  s+=CONT.map(c=>tx('w-'+c.id,'ln',...d.lab[c.id],c.id=='eu'?22:26,c.n)).join('');
+  s+=OCE.map(o=>d.olab[o.id].map(p=>tx('o-'+o.id,'lo',...p,20,o.alt)).join('')).join('');
+  return s;
+}
+function buildEuropa(d){
+  let s=`<rect class="sea" width="${d.W}" height="${d.H}"/><path class="ctx" d="${d.ctx}"/>`;
+  for(const k in d.c){const e=EL.find(x=>x.id==k);s+=`<path class="ld${k=='de'?' dee':''}" id="p-e-${k}" data-id="e-${k}" style="--k:${e?REG[e.r]:'light-dark(#efe6d2,#3a4a55)'}" d="${d.c[k].d}"/>`}
+  s+=`<circle class="hit" data-id="e-lu" cx="${d.lab.lu[0]}" cy="${d.lab.lu[1]}" r="9"/>`;
+  s+=EL.map(e=>tx('e-'+e.id,'ln'+(e.id=='de'?' ldark':''),...d.lab[e.id],e.id=='lu'||e.id=='be'||e.id=='nl'||e.id=='ch'?11:16,e.n)).join('');
+  return s;
+}
+const capOff={de:[9,4,'start'],dk:[9,4,'start'],pl:[9,4,'start'],cz:[9,4,'start'],at:[9,4,'start'],ch:[-9,-2,'end'],fr:[9,4,'start'],lu:[9,4,'start'],be:[-9,0,'end'],nl:[-9,0,'end']};
+function buildDe(d){
+  const ns=['nl','be','lu','fr','ch','at','cz','pl','dk','de'],by={};[DE,...NB].forEach(x=>by[x.id]=x);
+  let s=`<rect class="sea" width="800" height="860"/><path class="ctx" d="${d.ctx}"/>`;
+  s+=ns.map(id=>`<path class="ld${id=='de'?' dee':''}" id="p-n-${id}" data-id="n-${id}" style="--k:${by[id].k}" d="${d.c[id]}"/>`).join('');
+  s+=`<circle class="hit" data-id="n-lu" cx="${d.cap.lu[0]-2}" cy="${d.cap.lu[1]-6}" r="15"/>`;
+  s+=ns.map(id=>{const [x,y]=d.cap[id],o=capOff[id];return `<circle data-cap="n-${id}" class="cd" cx="${x}" cy="${y}" r="${id=='de'?6:5}"/><text data-cap="n-${id}" class="cn" x="${x+o[0]}" y="${y+o[1]}" font-size="14" stroke-width="3.5" style="text-anchor:${o[2]}">${esc(by[id].c)}</text>`}).join('');
+  s+=ns.map(id=>tx('n-'+id,'ln'+(id=='de'?' ldark':''),...d.lab[id],17,by[id].n)).join('');
+  s+=`<g class="comp" transform="translate(745,800)"><circle r="30" fill="var(--bg)" opacity=".85"/><path d="M0-24L7 0L0-5L-7 0Z" fill="var(--acc)"/><path d="M0 24L7 0L0 5L-7 0Z" fill="var(--soft)"/><text y="-34" font-size="15">N</text></g>`;
+  return s;
+}
+function showMap(k){
+  if(cur===k)return Promise.resolve();
+  cur=k;map.innerHTML='';$('#ld').hidden=false;
+  return load(k).then(d=>{
+    if(cur!==k)return;
+    const W=d.W,H=d.H;map.setAttribute('viewBox',`0 0 ${W} ${H}`);VB=[0,0,W,H];Z={z:1,cx:W/2,cy:H/2};
+    map.innerHTML=k=='welt'?buildWelt(d):k=='europa'?buildEuropa(d):buildDe(d);
+    map.classList.toggle('bd',k!='welt');map.classList.remove('zoomed');
+    map.setAttribute('aria-label',k=='welt'?'Weltkarte mit Kontinenten und Ozeanen':k=='europa'?'Karte von Europa':'Karte von Deutschland und seinen Nachbarländern');
+    $('#ld').hidden=true;setLabels();
+  }).catch(()=>{$('#ld').textContent='Karte konnte nicht geladen werden.'});
+}
+const PATH=id=>document.getElementById('p-'+id);
+function clearMap(){map.querySelectorAll('.hl,.ok,.bad,.sel,.rev').forEach(n=>n.classList.remove('hl','ok','bad','sel','rev'))}
+function reveal(id,cap){map.querySelectorAll(`[data-for="${id}"]`+(cap?`,[data-cap="${id}"]`:'')).forEach(n=>n.classList.add('rev'))}
+function mark(id,c){const p=PATH(id);if(p)p.classList.add(c)}
+
+/* Zoom und Verschieben */
+function setVB(){const W=VB[2]/Z.z,H=VB[3]/Z.z;Z.cx=Math.min(Math.max(Z.cx,W/2),VB[2]-W/2);Z.cy=Math.min(Math.max(Z.cy,H/2),VB[3]-H/2);map.setAttribute('viewBox',`${Z.cx-W/2} ${Z.cy-H/2} ${W} ${H}`);map.classList.toggle('zoomed',Z.z>1)}
+$('#zi').onclick=()=>{Z.z=Math.min(Z.z*1.6,6);setVB()};
+$('#zo').onclick=()=>{Z.z=Math.max(Z.z/1.6,1);setVB()};
+let drag=null,dragged=false;
+map.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:Z.cx,cy:Z.cy};dragged=false});
+map.addEventListener('pointermove',e=>{if(!drag||Z.z<=1)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<7)return;dragged=true;const s=VB[2]/Z.z/map.clientWidth;Z.cx=drag.cx-dx*s;Z.cy=drag.cy-dy*s;setVB()});
+['pointerup','pointerleave','pointercancel'].forEach(t=>map.addEventListener(t,()=>{drag=null}));
+map.addEventListener('click',e=>{
+  if(dragged){dragged=false;return}
+  const t=e.target.closest('[data-id]');if(!t)return;
+  if(S.mode=='learn')select(t.dataset.id);else tapAnswer(t.dataset.id,e);
+});
+
+/* ---------- Zustand und Tabs ---------- */
+const S={sec:'welt',mode:'learn',lab:{welt:true,europa:true,de:true},cap:false,sel:{welt:null,europa:null,de:'n-de'}};
+function setLabels(){
+  const quiz=S.mode=='quiz';
+  map.classList.toggle('shN',!quiz&&S.lab[cur]);
+  map.classList.toggle('shC',!quiz&&cur=='de'&&S.cap);
+}
+function go(sec,mode){
+  S.sec=sec;S.mode=mode||(sec=='pruefung'?'quiz':'learn');clearTimeout(Q.tm);Q.q=null;
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec==sec));
+  document.body.classList.toggle('quiz',S.mode=='quiz');bar.hidden=true;
+  try{if(location.hash!='#'+sec)history.replaceState(null,'','#'+sec)}catch(e){}
+  if(S.mode=='learn')learn();else menu();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.sec));
+const segHTML=()=>S.sec=='pruefung'?'':`<div class="seg"><button id="sL" aria-pressed="${S.mode=='learn'}">Entdecken</button><button id="sQ" aria-pressed="${S.mode=='quiz'}">Quiz</button></div>`;
+function bindSeg(){const a=$('#sL'),b=$('#sQ');if(a){a.onclick=()=>go(S.sec,'learn');b.onclick=()=>go(S.sec,'quiz')}}
+
+/* ---------- Entdecken ---------- */
+function learn(){
+  const k=S.sec;
+  const tog=`<div class="row"><button class="tg" id="bN" aria-pressed="${S.lab[k]}">Namen zeigen</button>${k=='de'?`<button class="tg" id="bC" aria-pressed="${S.cap}">Hauptstädte zeigen</button>`:''}</div>`;
+  let h=segHTML()+tog+'<div class="info" id="info"></div>';
+  if(k=='welt'){
+    h+=`<h3>Die 7 Kontinente</h3><div class="row">${CONT.map(c=>`<button class="chip" data-id="w-${c.id}" style="--k:${c.k}">${c.n}</button>`).join('')}</div>
+    <h3>Die Ozeane</h3><div class="row">${OCE.map(o=>`<button class="chip" data-id="o-${o.id}" style="--k:${o.k}">${o.n}</button>`).join('')}</div>
+    <p class="tip"><strong>Tipp:</strong> Tippe auf einen Kontinent oder ein Meer auf der Karte. Mit + kannst du die Karte vergrößern.</p>`;
+  }
+  if(k=='europa'){
+    h+=`<h3>Wo liegen die Länder ungefähr?</h3><div class="grp">${Object.keys(REG).map(g=>`<div class="gr"><b>${g}</b><div class="row">${EL.filter(e=>e.r==g).map(e=>`<button class="chip" data-id="e-${e.id}" style="--k:${REG[g]}">${e.n}</button>`).join('')}</div></div>`).join('')}</div>
+    <p class="tip"><strong>Merke:</strong> Deutschland liegt in der Mitte Europas. Die Farben auf der Karte zeigen die Himmelsrichtung.</p>`;
+  }
+  if(k=='de'){
+    h+=`<h3>Wo liegen die Nachbarn?</h3><div class="grp">${DIRS.map(d=>`<div class="gr"><b>${d}</b><div class="row">${NB.filter(x=>x.d==d).map(x=>`<button class="chip" data-id="n-${x.id}" style="--k:${x.k}">${x.n}</button>`).join('')}</div></div>`).join('')}</div>
+    <p class="tip"><strong>Merkhilfe:</strong> Im Uhrzeigersinn, im Norden beginnend: Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande.</p>`;
+  }
+  side.innerHTML=h;bindSeg();
+  $('#bN').onclick=e=>{S.lab[k]=!S.lab[k];e.currentTarget.setAttribute('aria-pressed',S.lab[k]);setLabels()};
+  if($('#bC'))$('#bC').onclick=e=>{S.cap=!S.cap;e.currentTarget.setAttribute('aria-pressed',S.cap);setLabels()};
+  side.querySelectorAll('.chip').forEach(b=>b.onclick=()=>select(b.dataset.id));
+  showMap(k).then(()=>{setLabels();select(S.sel[k])});
+}
+function select(id){
+  const k=S.sec;S.sel[k]=id;clearMap();
+  if(id){mark(id,'sel');reveal(id,true)}
+  side.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.id==id));
+  const box=$('#info');if(!box)return;
+  if(!id){box.innerHTML=k=='welt'?`<h2>Unsere Erde</h2><p>Die Erde hat <b>7 Kontinente</b> und große <b>Ozeane</b>. Die drei größten Ozeane sind der Pazifik, der Atlantik und der Indische Ozean. Tippe etwas auf der Karte an!</p>`:`<h2>Europa</h2><p>Europa ist der Kontinent, auf dem wir leben. Tippe ein Land an und finde heraus, wie es heißt.</p>`;return}
+  const [p,c]=[id.slice(0,1),id.slice(2)];
+  if(p=='w'){const x=CONT.find(v=>v.id==c);
+    box.innerHTML=`<div class="t"><span class="dot" style="--k:${x.k}"></span><h2>${x.n}</h2></div><p><b>Lage:</b> ${esc(x.lage)}</p>
+    <div class="fl">${FIELDS.map(([f,l])=>`<div class="f">${icon(f,x.k)}<div><small>${l}</small><b>${esc(x[f].x)}</b><span>${esc(x[f].i)}</span></div></div>`).join('')}</div>
+    <details><summary>Gut zu wissen</summary><ul>${x.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></details>
+    <details><summary>Zahlen zum Staunen (musst du nicht können)</summary><dl class="facts">${x.num.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>`}
+  if(p=='o'){const x=OCE.find(v=>v.id==c);
+    box.innerHTML=`<div class="t"><span class="dot" style="--k:${x.k}"></span><h2>${x.n}</h2></div><p>Auch genannt: <b>${x.alt}</b></p><p><b>Lage:</b> ${esc(x.lage)}</p><p>${esc(x.f)}</p>`}
+  if(p=='e'){const x=EL.find(v=>v.id==c),n=x?x.n:(DATA.europa.c[c]||{}).n||'';
+    box.innerHTML=`<div class="t">${flag(c)}<h2>${esc(n)}</h2></div>`+(x?`<dl class="facts"><dt>Hauptstadt</dt><dd>${esc(x.c)}</dd><dt>Lage</dt><dd>${x.r=='Mitte'?'in der Mitte Europas':'im '+x.r+' Europas'}</dd></dl>`:`<p class="tip">Dieses Land musst du für die Prüfung nicht kennen.</p>`)}
+  if(p=='n'){const x=c=='de'?DE:NB.find(v=>v.id==c);
+    box.innerHTML=`<div class="t">${flag(c)}<h2>${x.n}</h2></div><dl class="facts"><dt>Hauptstadt</dt><dd>${x.c}</dd><dt>Lage</dt><dd>${c=='de'?'in der Mitte Europas':'im '+x.d+' von Deutschland'}</dd></dl>
+    <p>${c=='de'?'Deutschland hat 9 Nachbarländer. Die Hauptstadt ist Berlin. Tippe ein Nachbarland an!':esc(x.f)}</p>`}
+}
+
+/* ---------- Fragen ---------- */
+const qTapCont=c=>({map:'welt',kind:'tap',bar:`Tippe auf <em>${nom(c.n)}</em>.`,target:'w-'+c.id,exp:`Hier liegt ${nom(c.n)}.`,sol:c.n});
+const qTapOce=o=>({map:'welt',kind:'tap',bar:`Tippe auf <em>${o.a}</em>.`,target:'o-'+o.id,exp:`Hier liegt der ${o.n}.`.replace('der Nord','das Nord').replace('der Süd','das Süd'),sol:o.n});
+const qMarkC=c=>({map:'welt',kind:'choice',hl:'w-'+c.id,bar:'Wie heißt der <em>orange</em> Kontinent?',opts:shuf([c.n,...others(CONT,c,3,x=>x.n)]),ans:c.n,exp:`Das ist ${nom(c.n)}.`,sol:c.n});
+const qMarkO=o=>({map:'welt',kind:'choice',hl:'o-'+o.id,bar:'Wie heißt das <em>orange</em> Meer?',opts:shuf([o.n,...others(OCE,o,3,x=>x.n)]),ans:o.n,exp:`Das ist der ${o.n}.`.replace('der Nord','das Nord').replace('der Süd','das Süd'),sol:o.n});
+const qWhere=(c,f)=>({map:'welt',kind:'tap',bar:`Auf welchem Kontinent findest du <em>${esc(c[f].a)}</em>? Tippe ihn an.`,target:'w-'+c.id,exp:`${c[f].x}: ${c.n}.`,sol:`${c[f].x}: ${c.n}`});
+const qWhat=(c,f)=>({map:'welt',kind:'choice',hl:'w-'+c.id,bar:FQ[f](c),opts:shuf([c[f].x,...others(CONT.filter(x=>!x[f].noq||f=='landsch'),c,3,x=>x[f].x)]),ans:c[f].x,exp:`${c.n}: ${c[f].x}.`,sol:`${c.n}: ${c[f].x}`});
+const qSup=([q,t])=>({map:'welt',kind:'tap',bar:q+' Tippe auf die Karte.',target:t,exp:`Richtig wäre: ${NAME[t]}.`,sol:q.replace(/<\/?em>/g,'')+' '+NAME[t]});
+function stb(n){const out=[];CONT.forEach(c=>FIELDS.forEach(([f])=>{if(!c[f].noq&&f!='bes')out.push(qWhere(c,f));if(f!='land'||!c[f].noq)out.push(qWhat(c,f))}));return shuf(out).slice(0,n)}
+const qTapE=e=>({map:'europa',kind:'tap',bar:`Wo ${vb(e.n,'liegt','liegen')} <em>${nom(e.n)}</em>? Tippe das Land an.`,target:'e-'+e.id,exp:`Hier ${vb(e.n,'liegt','liegen')} ${nom(e.n)}.`,sol:e.n});
+const qMarkE=e=>({map:'europa',kind:'choice',hl:'e-'+e.id,bar:'Welches Land ist <em>orange</em>?',opts:shuf([e.n,...others(EL,e,3,x=>x.n)]),ans:e.n,exp:`Das ${vb(e.n,'ist','sind')} ${nom(e.n)}.`,sol:e.n});
+const qNMap=x=>({map:'de',kind:'tap',bar:`Wo ${vb(x.n,'liegt','liegen')} <em>${nom(x.n)}</em>? Tippe das Land an.`,target:'n-'+x.id,exp:`Hier ${vb(x.n,'liegt','liegen')} ${nom(x.n)}.`,sol:x.n});
+const qNName=x=>({map:'de',kind:'choice',hl:'n-'+x.id,bar:'Wie heißt das <em>orange</em> Nachbarland?',opts:shuf([x.n,...others(NB,x,3,y=>y.n)]),ans:x.n,exp:`Das ${vb(x.n,'ist','sind')} ${nom(x.n)}.`,sol:x.n});
+const qNCap=x=>({map:'de',kind:'choice',hl:'n-'+x.id,cap:1,bar:`Wie heißt die Hauptstadt <em>${von(x.n)}</em>?`,opts:shuf([x.c,...others(NB,x,3,y=>y.c)]),ans:x.c,exp:`Die Hauptstadt ${von(x.n)} ist ${x.c}.`,sol:`${x.n}: ${x.c}`});
+const qNCity=x=>({map:'de',kind:'tap',cap:1,bar:`<em>${x.c}</em> ist eine Hauptstadt. Tippe ihr Land an.`,target:'n-'+x.id,exp:`${x.c} liegt ${inn(x.n)}.`,sol:`${x.c}: ${x.n}`});
+const qNDir=x=>({map:'de',kind:'choice',bar:`In welcher Himmelsrichtung von Deutschland ${vb(x.n,'liegt','liegen')} <em>${nom(x.n)}</em>?`,opts:DIRS,ans:x.d,exp:`${up(nom(x.n))} ${vb(x.n,'liegt','liegen')} im ${x.d}.`,show:'n-'+x.id,sol:`${x.n}: ${x.d}`});
+const qBerlin=()=>({map:'de',kind:'choice',hl:'n-de',cap:1,bar:'Wie heißt die Hauptstadt von <em>Deutschland</em>?',opts:shuf(['Berlin','München','Hamburg','Bonn']),ans:'Berlin',exp:'Berlin ist die Hauptstadt von Deutschland.',sol:'Deutschland: Berlin'});
+const QZ={
+ welt:[{k:'wc',n:'Kontinente finden',s:'Tippe den Kontinent auf der Karte an.',g:()=>shuf(CONT).map(qTapCont)},
+  {k:'wo',n:'Ozeane finden',s:'Tippe das richtige Meer an.',g:()=>shuf(OCE).map(qTapOce)},
+  {k:'wm',n:'Was leuchtet da?',s:'Ein Kontinent oder Ozean ist orange.',g:()=>shuf([...CONT.map(qMarkC),...OCE.map(qMarkO)])},
+  {k:'ws',n:'Steckbriefe',s:'Tiere, Bauwerke, Länder, Flüsse, Berge, Landschaften.',g:()=>stb(12)},
+  {k:'wr',n:'Rekorde',s:'Größter, kleinster, kältester Kontinent …',g:()=>shuf(SUP).map(qSup)},
+  {k:'wx',n:'Gemischt',s:'12 bunte Fragen zur ganzen Welt.',g:()=>shuf([...shuf(CONT).slice(0,3).map(qTapCont),...shuf(OCE).slice(0,2).map(qTapOce),qMarkC(pick(CONT)),...stb(4),...shuf(SUP).slice(0,2).map(qSup)])}],
+ europa:[{k:'ef',n:'Länder finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(EL).slice(0,12).map(qTapE)},
+  {k:'ee',n:'Länder erkennen',s:'Welches Land ist orange?',g:()=>shuf(EL).slice(0,12).map(qMarkE)},
+  {k:'ex',n:'Gemischt',s:'12 Fragen zu Europa.',g:()=>shuf(EL).slice(0,12).map(e=>Math.random()<.5?qTapE(e):qMarkE(e))}],
+ de:[{k:'nm',n:'Nachbarn finden',s:'Tippe das Land auf der Karte an.',g:()=>shuf(NB).map(qNMap)},
+  {k:'nn',n:'Land erkennen',s:'Welches Nachbarland ist orange?',g:()=>shuf(NB).map(qNName)},
+  {k:'nc',n:'Hauptstädte',s:'Welche Stadt ist die Hauptstadt?',g:()=>shuf([...NB.map(qNCap),qBerlin()])},
+  {k:'ny',n:'Stadt zuordnen',s:'Zu welchem Land gehört die Hauptstadt?',g:()=>shuf(NB).map(qNCity)},
+  {k:'nd',n:'Himmelsrichtung',s:'Norden, Osten, Süden oder Westen?',g:()=>shuf(NB).map(qNDir)},
+  {k:'nx',n:'Gemischt',s:'12 Fragen zu Deutschlands Nachbarn.',g:()=>shuf([qBerlin(),...shuf(NB).concat(shuf(NB).slice(0,2)).map(x=>pick([qNMap,qNName,qNCap,qNCity,qNDir])(x))])}],
+ pruefung:[{k:'px',n:'Großes Prüfungs-Quiz',s:'20 Fragen zu allem, was in der Probe drankommt.',big:1,g:()=>shuf([
+  ...shuf(CONT).slice(0,2).map(qTapCont),...shuf(OCE).slice(0,2).map(qTapOce),qMarkC(pick(CONT)),qMarkO(pick(OCE)),...stb(3),...shuf(SUP).slice(0,1).map(qSup),
+  ...shuf(EL.slice(10)).slice(0,2).map(qTapE),qMarkE(pick(EL.slice(10))),
+  ...shuf(NB).slice(0,2).map(qNMap),...shuf(NB).slice(0,2).map(qNCap),qNCity(pick(NB)),qNDir(pick(NB)),qBerlin()])}]
+};
+const SECN={welt:'Welt',europa:'Europa',de:'Deutschland',pruefung:'Prüfung'};
+
+/* ---------- Quiz ---------- */
+const Q={};
+function passport(){return `<div class="pass"><h3>Dein Reisepass</h3><div class="stamps">${Object.keys(SECN).map(s=>`<div class="stp${P.stamp[s]?' on':''}">${SECN[s]}</div>`).join('')}</div><p class="tip" style="color:#d6e6f0">Schaffe in einem Quiz mindestens 8 von 10 Punkten, dann bekommst du einen Stempel.</p></div>`}
+function menu(){
+  clearTimeout(Q.tm);Q.q=null;bar.hidden=true;document.body.classList.add('quiz');
+  const k=S.sec,list=QZ[k];
+  side.innerHTML=segHTML()+(k=='pruefung'?passport():'')+`<h2>${k=='pruefung'?'Bist du bereit für die Probe?':'Was möchtest du üben?'}</h2>
+  <div class="types">${list.map(x=>`<button class="ty${x.big?' big':''}" data-k="${x.k}"><b>${x.n}</b><span>${x.s}</span>${P.best[x.k]?`<i>Bestes Ergebnis: ${esc(P.best[x.k].replace('/',' von '))}</i>`:''}</button>`).join('')}</div>`
+  +(k=='pruefung'?'<p class="tip"><strong>Tipp:</strong> Übe zuerst in den Bereichen Welt, Europa und Deutschland. Zahlen wie Einwohner oder Fläche kommen nicht dran.</p>':'');
+  bindSeg();
+  side.querySelectorAll('.ty').forEach(b=>b.onclick=()=>{const t=list.find(x=>x.k==b.dataset.k);start(t.k,t.g())});
+  showMap(k=='pruefung'?'welt':k).then(()=>{clearMap();setLabels()});
+}
+function start(key,list,retry){Object.assign(Q,{key,list,i:0,ok:0,streak:0,wrong:[],retry:!!retry});ask()}
+function ask(){
+  const q=Q.list[Q.i];Q.q=q;Q.done=false;
+  showMap(q.map).then(()=>{
+    if(Q.q!==q)return;
+    clearMap();setLabels();if(q.hl)mark(q.hl,'hl');
+    bar.hidden=false;bar.className='bar';$('#bq').innerHTML=q.bar;$('#bnx').hidden=true;
+    side.innerHTML=`<div class="meta"><span>Frage ${Q.i+1} von ${Q.list.length}</span><span>${Q.streak>=2?`<span class="sr">Serie: ${Q.streak}</span> · `:''}${Q.ok} richtig</span></div><div class="prog"><div style="width:${Q.i/Q.list.length*100}%"></div></div>`
+     +(q.kind=='choice'?`<div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:`<div class="hint">Tippe auf die Karte. Mit + kannst du vergrößern.</div>`)
+     +`<div class="row"><button class="go alt" id="qx">Quiz beenden</button></div>`;
+    side.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>choose(b));
+    $('#qx').onclick=menu;
+    if(window.innerWidth<900)bar.scrollIntoView({block:'start',behavior:'smooth'});
+  });
+}
+const PRAISE=['Super!','Klasse!','Richtig!','Spitze!','Genau!','Toll gemacht!'];
+function result(ok,msg,pt){
+  Q.done=true;
+  if(ok){Q.ok++;Q.streak++;P.st++;save();showStars();boom(pt)}else{Q.streak=0;Q.wrong.push(Q.q)}
+  const q=Q.q,id=q.target||q.hl||q.show;
+  if(id){const p=PATH(id);if(p){p.classList.remove('hl');p.classList.add('ok')}reveal(id,!!q.cap)}
+  bar.className='bar '+(ok?'ok':'bad');
+  $('#bq').innerHTML=(ok?pick(PRAISE)+(Q.streak>=3?` ${Q.streak} richtig hintereinander!`:''):'Leider falsch. ')+' '+esc(msg);
+  const nx=$('#bnx');nx.hidden=false;nx.textContent=Q.i+1<Q.list.length?'Weiter':'Ergebnis';
+  if(ok)Q.tm=setTimeout(()=>{if(Q.done&&Q.q===q)next()},1500);
+}
+function choose(b){
+  if(Q.done)return;const q=Q.q,ok=b.dataset.o==q.ans;
+  b.classList.add(ok?'ok':'bad');
+  if(!ok)side.querySelectorAll('.ch button').forEach(o=>{if(o.dataset.o==q.ans)o.classList.add('ok')});
+  const rc=b.getBoundingClientRect();
+  result(ok,ok?'':q.exp,{x:rc.left+rc.width/2,y:rc.top+rc.height/2});
+}
+function tapAnswer(id,e){
+  const q=Q.q;if(!q||Q.done||q.kind!='tap')return;
+  const ok=id==q.target;
+  if(!ok){mark(id,'bad');reveal(id,!!q.cap)}
+  const nm=NAME[id]||((DATA.europa&&DATA.europa.c[id.slice(2)])||{}).n||'';
+  result(ok,ok?'':(nm?`Das ${vb(nm,'ist','sind')} ${nom(nm)}. `:'')+q.exp,{x:e.clientX,y:e.clientY});
+}
+$('#bnx').onclick=()=>next();
+function next(){
+  clearTimeout(Q.tm);if(!Q.q)return;Q.i++;
+  if(Q.i<Q.list.length)return ask();
+  Q.q=null;bar.hidden=true;clearMap();
+  const n=Q.list.length,pct=Q.ok/n,sc=`${Q.ok}/${n}`;
+  if(!Q.retry){const pb=P.best[Q.key];if(!pb||pct>pb.split('/')[0]/pb.split('/')[1])P.best[Q.key]=sc;if(pct>=.8)P.stamp[S.sec]=true;save()}
+  const rate=pct>=.9?3:pct>=.6?2:1;
+  const msg=Q.ok==n?'Alles richtig – du bist ein Weltreise-Profi!':pct>=.8?'Sehr gut! Fast alles gewusst.':pct>=.5?'Gut gemacht! Übe noch die Fehler.':'Nicht aufgeben – mit Üben wird es immer besser!';
+  side.innerHTML=`<div class="res"><div class="rate">${[1,2,3].map(i=>`<svg viewBox="0 0 24 24" style="fill:${i<=rate?'#ffd23f':'var(--line)'}">${STAR}</svg>`).join('')}</div>
+   <div class="big">${Q.ok} von ${n}</div><h2>${msg}</h2>
+   ${Q.wrong.length?`<div><b>Das übst du noch einmal:</b><ul class="mis">${Q.wrong.map(q=>`<li>${esc(q.sol)}</li>`).join('')}</ul></div>`:''}
+   <div class="row">${Q.wrong.length?'<button class="go" id="rw">Fehler üben</button>':''}<button class="go${Q.wrong.length?' alt':''}" id="ag">Nochmal</button><button class="go alt" id="mn">Anderes Quiz</button></div></div>`
+   +(P.stamp[S.sec]&&!Q.retry&&pct>=.8?passport():'');
+  if(pct>=.8)for(let i=0;i<4;i++)setTimeout(()=>boom({x:innerWidth*(.2+.6*Math.random()),y:innerHeight*.35}),i*180);
+  const w=Q.wrong.slice(),k=Q.key,def=Object.values(QZ).flat().find(x=>x.k==k);
+  if(w.length)$('#rw').onclick=()=>start(k,shuf(w),true);
+  $('#ag').onclick=()=>start(k,def.g());$('#mn').onclick=menu;
+}
+function boom(p){
+  if(!p||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cols=['#ff7a1a','#ffd23f','#1fa75c','#e86fa6','#68a9db','#b48cf0'];
+  for(let i=0;i<16;i++){const s=document.createElement('span');s.className='cf';const a=Math.random()*Math.PI*2,d=50+Math.random()*90;
+    s.style.cssText=`left:${p.x}px;top:${p.y}px;background:${pick(cols)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d-40}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}
+}
+
+/* ---------- Start ---------- */
+const h0=(location.hash||'').slice(1);
+go(SECN[h0]?h0:'welt');
+}
+</script>
+</body>
+</html>
